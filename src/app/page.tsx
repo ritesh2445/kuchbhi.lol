@@ -24,6 +24,8 @@ import { HandArrow, HandUnderline, JaggedDivider, StarburstSeal } from '@/compon
 import { DraggableHeroStickers, GlitchStamp, HoloTiltCard, MagneticWrap } from '@/components/MotionFX';
 import { GooglyEyes, WeirdnessDial } from '@/components/ChaosEngine';
 import { RunawayNormalButton } from '@/components/RunawayButton';
+import { DoodleChaiUFO, DoodleMeltingSmiley, DoodlePigeonCEO, DoodleSquid } from '@/components/DoodleArt';
+import { WallOfThoughts } from '@/components/WallOfThoughts';
 import { getDailyIssueNumber } from '@/lib/dive';
 
 export const dynamic = 'force-dynamic';
@@ -173,6 +175,9 @@ export default async function HomePage() {
 
           {/* Right: Pinned live corkboard preview */}
           <div className="lg:col-span-5 relative pt-5 sm:pt-4 min-w-0">
+            <div className="hidden sm:block absolute -top-10 left-2 z-20 pointer-events-none">
+              <DoodleChaiUFO className="w-24 h-24" />
+            </div>
             <StarburstSeal className="w-16 h-16 sm:w-24 sm:h-24 bg-coral text-white text-[9px] sm:text-xs absolute -top-2 right-1 sm:-top-5 sm:-right-2 z-20 rotate-12 shadow-lg">
               7 DAYS<br />OR<br />POOF!
             </StarburstSeal>
@@ -263,21 +268,24 @@ export default async function HomePage() {
           <div className="kb-card p-6 md:p-8 bg-gradient-to-br from-[#0B1026] via-[#24135F] to-[#0E0E12] text-[#faf6eb] border-border relative overflow-hidden">
             <div className="absolute -right-12 -bottom-12 w-56 h-56 rounded-full bg-sky/20 blur-3xl pointer-events-none" />
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center relative">
-              <div className="lg:col-span-8">
-                <div className="flex flex-wrap items-center gap-2 mb-3">
-                  <span className="kb-pill bg-acid text-[#0f0f0f] border-[#0f0f0f]">
-                    🦑 NEW · DAILY DIVE #{getDailyIssueNumber()}
-                  </span>
-                  <span className="kb-pill bg-coral text-white border-[#0f0f0f]">
-                    💣 CHAOS BOMB PARTY MODE
-                  </span>
+              <div className="lg:col-span-8 flex items-start gap-4">
+                <DoodleSquid className="hidden sm:block w-24 h-24 shrink-0" />
+                <div>
+                  <div className="flex flex-wrap items-center gap-2 mb-3">
+                    <span className="kb-pill bg-acid text-[#0f0f0f] border-[#0f0f0f]">
+                      🦑 NEW · DAILY DIVE #{getDailyIssueNumber()}
+                    </span>
+                    <span className="kb-pill bg-coral text-white border-[#0f0f0f]">
+                      💣 CHAOS BOMB PARTY MODE
+                    </span>
+                  </div>
+                  <h2 className="font-display font-black text-3xl md:text-4xl tracking-tight mb-2">
+                    How weird is your brain? Plunge to <span className="text-acid">One in an Ajeeb</span>.
+                  </h2>
+                  <p className="text-sm md:text-base text-[#faf6eb]/85 max-w-2xl">
+                    5 global prompts every day. Type the <strong>rarest</strong> valid answer you can think of — basic answers stay at the surface, obscure deep cuts sink past 5,000m. Unlock Chaos Buddies &amp; share spoiler-free scorecards.
+                  </p>
                 </div>
-                <h2 className="font-display font-black text-3xl md:text-4xl tracking-tight mb-2">
-                  How weird is your brain? Plunge to <span className="text-acid">One in an Ajeeb</span>.
-                </h2>
-                <p className="text-sm md:text-base text-[#faf6eb]/85 max-w-2xl">
-                  5 global prompts every day. Type the <strong>rarest</strong> valid answer you can think of — basic answers stay at the surface, obscure deep cuts sink past 5,000m. Unlock Chaos Buddies &amp; share spoiler-free scorecards.
-                </p>
               </div>
               <div className="lg:col-span-4 flex flex-col sm:flex-row lg:flex-col gap-2.5">
                 <Link
@@ -372,6 +380,9 @@ export default async function HomePage() {
         </section>
       )}
 
+      {/* WALL OF UNHINGED THOUGHTS (Endless scrolling community brain dump) */}
+      <WallOfThoughts />
+
       {/* JAGGED DIVIDER */}
       <div className="mt-20">
         <JaggedDivider colorClass="text-ink" />
@@ -380,11 +391,17 @@ export default async function HomePage() {
       {/* HOW IT WORKS */}
       <section className="bg-surface border-b-[2.5px] border-border py-16 px-4">
         <div className="max-w-7xl mx-auto">
-          <div className="max-w-xl mb-10">
-            <span className="kb-pill bg-mango text-[#0f0f0f] mb-2">How This Circus Works</span>
-            <h2 className="font-display font-black text-3xl md:text-5xl tracking-tight">
-              Three steps from bored to story-worthy.
-            </h2>
+          <div className="flex flex-wrap items-center justify-between gap-4 mb-10">
+            <div className="max-w-xl">
+              <span className="kb-pill bg-mango text-[#0f0f0f] mb-2">How This Circus Works</span>
+              <h2 className="font-display font-black text-3xl md:text-5xl tracking-tight">
+                Three steps from bored to story-worthy.
+              </h2>
+            </div>
+            <div className="flex items-center gap-3">
+              <DoodlePigeonCEO className="w-20 h-20 sm:w-24 sm:h-24" />
+              <DoodleMeltingSmiley className="w-16 h-16 sm:w-20 sm:h-20" />
+            </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">

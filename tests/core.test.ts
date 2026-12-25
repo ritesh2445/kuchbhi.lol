@@ -20,6 +20,7 @@ import { migrateDatabase, resetMigrationStateForTests } from '@/db/schema';
 import { runExpiryCleanup } from '@/lib/expiry';
 import { DIVE_PROMPT_BANK, getPromptsForPack, scoreDiveAnswer } from '@/lib/dive';
 import { getStoreProduct, STORE_PRODUCTS } from '@/lib/store';
+import { CHAOS_EFFECTS, getChaosEffect, TOTAL_CHAOS_EFFECTS } from '@/lib/chaos-effects';
 
 const TEST_DB_PATH = path.resolve(process.cwd(), 'data', 'vitest-ajeeb.db');
 
@@ -251,5 +252,12 @@ describe('Ajeeb Dive Rarity Engine & Monetization Store', () => {
     expect(STORE_PRODUCTS.length).toBeGreaterThanOrEqual(6);
     expect(getStoreProduct('ajeeb_pass_monthly')?.priceMinor).toBe(14900);
     expect(getStoreProduct('streak_freeze_2x')?.priceMinor).toBe(2900);
+  });
+
+  it('provides at least 100 unique DO NOT PRESS chaos effects', () => {
+    expect(TOTAL_CHAOS_EFFECTS).toBeGreaterThanOrEqual(100);
+    const uniqueTitles = new Set(CHAOS_EFFECTS.map((e) => e.title));
+    expect(uniqueTitles.size).toBe(TOTAL_CHAOS_EFFECTS);
+    expect(getChaosEffect(100).index).toBe(100);
   });
 });

@@ -417,6 +417,20 @@ export const SCHEMA_STATEMENTS: string[] = [
     created_at TEXT NOT NULL
   );`,
   `CREATE INDEX IF NOT EXISTS idx_store_user_sku ON store_purchases(user_id, sku, status);`,
+
+  `CREATE TABLE IF NOT EXISTS wall_thoughts (
+    id TEXT PRIMARY KEY,
+    user_id TEXT REFERENCES users(id) ON DELETE SET NULL,
+    author_handle TEXT NOT NULL,
+    body TEXT NOT NULL,
+    mood_tag TEXT NOT NULL DEFAULT 'Shower Thought',
+    color TEXT NOT NULL DEFAULT '#C8FF00',
+    reactions_fire INTEGER NOT NULL DEFAULT 0,
+    reactions_skull INTEGER NOT NULL DEFAULT 0,
+    reactions_squid INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL
+  );`,
+  `CREATE INDEX IF NOT EXISTS idx_wall_thoughts_created ON wall_thoughts(created_at DESC);`,
 ];
 
 export const DEFAULT_CATEGORIES = [
