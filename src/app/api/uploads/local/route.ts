@@ -35,7 +35,7 @@ export async function PUT(req: NextRequest) {
     }
 
     const targetDir = process.env.VERCEL
-      ? path.resolve('/tmp', 'kuchbhi-uploads')
+      ? path.resolve('/tmp', 'ajeeb-uploads')
       : path.resolve(process.cwd(), 'data', 'uploads');
     const targetPath = path.resolve(targetDir, key);
     if (!targetPath.startsWith(targetDir + path.sep)) {

@@ -79,9 +79,9 @@ export async function createNotification(input: {
           const fullUrl = input.linkUrl ? `${baseUrl}${input.linkUrl}` : baseUrl;
           await sendEmail({
             to: String(row.email),
-            subject: `[KuchBhi] ${input.title}`,
+            subject: `[Ajeeb] ${input.title}`,
             text: `${input.title}\n\n${input.body}\n\nOpen: ${fullUrl}`,
-            html: renderEmailShell(input.title, `<p>${input.body}</p>`, input.linkUrl ? 'Open on KuchBhi' : undefined, input.linkUrl ? fullUrl : undefined),
+            html: renderEmailShell(input.title, `<p>${input.body}</p>`, input.linkUrl ? 'Open on Ajeeb' : undefined, input.linkUrl ? fullUrl : undefined),
           });
         }
       }

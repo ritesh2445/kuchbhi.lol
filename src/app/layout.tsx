@@ -32,14 +32,14 @@ const appUrl = getAppBaseUrl();
 export const metadata: Metadata = {
   metadataBase: new URL(appUrl),
   title: {
-    default: "KuchBhi — India's 7-Day Chaotic Bounty Board",
-    template: '%s | KuchBhi.lol',
+    default: "Ajeeb — India's 7-Day Chaotic Bounty Board",
+    template: '%s | Ajeeb.lol',
   },
   description:
     "Post crazy, funny, or useful bounties starting at ₹199. Pay someone to pull it off, claim cash tasks, spin Surprise Me, or sponsor a 7-day viral challenge. Every drop vanishes in 7 days.",
   keywords: [
-    'KuchBhi',
-    'kuchbhi.lol',
+    'Ajeeb',
+    'ajeeb.lol',
     'bounty board India',
     'weird gigs India',
     'paid challenges India',
@@ -49,21 +49,21 @@ export const metadata: Metadata = {
     'surprise me challenges',
     'earn money online India Gen Z',
   ],
-  authors: [{ name: 'KuchBhi', url: appUrl }],
-  creator: 'KuchBhi',
-  publisher: 'KuchBhi',
+  authors: [{ name: 'Ajeeb', url: appUrl }],
+  creator: 'Ajeeb',
+  publisher: 'Ajeeb',
   openGraph: {
-    title: "KuchBhi — India's 7-Day Chaotic Bounty Board",
+    title: "Ajeeb — India's 7-Day Chaotic Bounty Board",
     description:
       'Post a wild task from ₹199, earn cash for pulling off bounties, or spin the Surprise Me box. Every public drop lives for 7 days.',
     url: appUrl,
-    siteName: 'KuchBhi.lol',
+    siteName: 'Ajeeb.lol',
     locale: 'en_IN',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: "KuchBhi — India's 7-Day Chaotic Bounty Board",
+    title: "Ajeeb — India's 7-Day Chaotic Bounty Board",
     description: 'Post weird gigs from ₹199, claim cash bounties, or spin Surprise Me. Built for Reels & Shorts.',
   },
   alternates: { canonical: '/' },
@@ -95,14 +95,14 @@ const siteJsonLd = {
   '@graph': [
     {
       '@type': 'Organization',
-      name: 'KuchBhi',
+      name: 'Ajeeb',
       url: appUrl,
-      email: 'hello@kuchbhi.lol',
+      email: 'hello@ajeeb.lol',
       description: "India's 7-day chaotic bounty board for paid weird gigs, fun challenges, and viral Reels drops.",
     },
     {
       '@type': 'WebSite',
-      name: 'KuchBhi.lol',
+      name: 'Ajeeb.lol',
       url: appUrl,
       inLanguage: 'en-IN',
       potentialAction: {

@@ -88,7 +88,7 @@ export async function POST(req: NextRequest) {
       userId: targetUserId,
       type: 'connection_request',
       title: `${user.displayName} wants to connect`,
-      body: `@${user.username} sent you a connection request on KuchBhi.`,
+      body: `@${user.username} sent you a connection request on Ajeeb.`,
       linkUrl: '/people',
     });
 

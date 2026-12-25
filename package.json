@@ -1,8 +1,8 @@
 {
-  "name": "kuchbhi-lol",
+  "name": "ajeeb-lol",
   "version": "1.0.0",
   "private": true,
-  "description": "KuchBhi (kuchbhi.lol) — Unconventional social task marketplace. Life is boring. KuchBhi isn't.",
+  "description": "Ajeeb (ajeeb.lol) — Unconventional social task marketplace. Life is boring. Ajeeb isn't.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

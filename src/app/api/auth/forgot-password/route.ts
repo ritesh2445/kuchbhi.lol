@@ -28,7 +28,7 @@ export async function POST(req: NextRequest) {
       const resetUrl = `${appUrl}/auth/reset-password?token=${encodeURIComponent(token)}`;
       await sendEmail({
         to: String(row.email),
-        subject: 'Reset your KuchBhi password',
+        subject: 'Reset your Ajeeb password',
         text: `Reset your password within 60 minutes: ${resetUrl}`,
         html: renderEmailShell(
           'Password reset request',
@@ -44,7 +44,7 @@ export async function POST(req: NextRequest) {
 
     // Always return uniform success message to prevent email enumeration
     return jsonOk({
-      message: 'If that email exists on KuchBhi, a reset link is on its way.',
+      message: 'If that email exists on Ajeeb, a reset link is on its way.',
       devPreviewPath,
     });
   } catch (err) {

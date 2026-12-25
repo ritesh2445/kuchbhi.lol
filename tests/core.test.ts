@@ -19,7 +19,7 @@ import { getDb, resetDbClientForTests } from '@/db/client';
 import { migrateDatabase, resetMigrationStateForTests } from '@/db/schema';
 import { runExpiryCleanup } from '@/lib/expiry';
 
-const TEST_DB_PATH = path.resolve(process.cwd(), 'data', 'vitest-kuchbhi.db');
+const TEST_DB_PATH = path.resolve(process.cwd(), 'data', 'vitest-ajeeb.db');
 
 beforeAll(async () => {
   if (fs.existsSync(TEST_DB_PATH)) fs.unlinkSync(TEST_DB_PATH);
@@ -63,13 +63,13 @@ describe('Security & Crypto Primitives', () => {
   });
 
   it('verifies CSRF origin headers on mutations', () => {
-    const goodReq = new Request('https://kuchbhi.lol/api/tasks', {
+    const goodReq = new Request('https://ajeeb.lol/api/tasks', {
       method: 'POST',
-      headers: { host: 'kuchbhi.lol', origin: 'https://kuchbhi.lol' },
+      headers: { host: 'ajeeb.lol', origin: 'https://ajeeb.lol' },
     });
-    const badReq = new Request('https://kuchbhi.lol/api/tasks', {
+    const badReq = new Request('https://ajeeb.lol/api/tasks', {
       method: 'POST',
-      headers: { host: 'kuchbhi.lol', origin: 'https://evil.example' },
+      headers: { host: 'ajeeb.lol', origin: 'https://evil.example' },
     });
     expect(verifyCsrfOrigin(goodReq)).toBe(true);
     expect(verifyCsrfOrigin(badReq)).toBe(false);

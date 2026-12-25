@@ -96,7 +96,7 @@ export default async function HomePage() {
               </span>
               <br />
               <span className="inline-block bg-acid text-[#0f0f0f] border-[3px] border-border px-2.5 sm:px-3 py-0.5 sm:py-1 sm:-rotate-2 shadow-sticker mt-2 mr-2">
-                KuchBhi
+                Ajeeb
               </span>
               <span className="inline-block text-coral relative sm:rotate-1 mt-2">
                 isn&apos;t.

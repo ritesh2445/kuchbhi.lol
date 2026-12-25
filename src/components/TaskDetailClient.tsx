@@ -160,8 +160,8 @@ export function TaskDetailClient({ taskId }: { taskId: string }) {
       task.taskType === 'paid'
         ? formatMoney(task.rewardAmountMinor, task.currency)
         : 'a free chaos dare';
-    const url = typeof window !== 'undefined' ? window.location.href : `https://kuchbhi.lol/tasks/${task.id}`;
-    const caption = `Someone on KuchBhi.lol dropped ${rewardLabel} for: "${task.title}" (${timeInfo.label}) 👀\n${url}`;
+    const url = typeof window !== 'undefined' ? window.location.href : `https://ajeeb.lol/tasks/${task.id}`;
+    const caption = `Someone on Ajeeb.lol dropped ${rewardLabel} for: "${task.title}" (${timeInfo.label}) 👀\n${url}`;
     try {
       if (typeof navigator !== 'undefined' && navigator.share) {
         await navigator.share({ title: task.title, text: caption, url });

@@ -9,8 +9,8 @@ async function main() {
   const now = new Date();
   const nowIso = now.toISOString();
 
-  const adminEmail = process.env.SEED_ADMIN_EMAIL || 'admin@kuchbhi.lol';
-  const adminPassword = process.env.SEED_ADMIN_PASSWORD || 'KuchBhiAdmin!2026';
+  const adminEmail = process.env.SEED_ADMIN_EMAIL || 'admin@ajeeb.lol';
+  const adminPassword = process.env.SEED_ADMIN_PASSWORD || 'AjeebAdmin!2026';
 
   const users = [
     {
@@ -18,8 +18,8 @@ async function main() {
       email: adminEmail,
       password: adminPassword,
       role: 'super_admin',
-      username: 'kuchbhi_admin',
-      displayName: 'KuchBhi HQ',
+      username: 'ajeeb_admin',
+      displayName: 'Ajeeb HQ',
       bio: 'Keeping the 7-day drops weird, safe, and chaos-calibrated.',
       city: 'Bengaluru',
       region: 'Karnataka',
@@ -29,7 +29,7 @@ async function main() {
     },
     {
       id: 'usr_seed_ananya',
-      email: 'ananya.demo@kuchbhi.lol',
+      email: 'ananya.demo@ajeeb.lol',
       password: 'DemoUser!2026',
       role: 'user',
       username: 'ananya_shots',
@@ -43,7 +43,7 @@ async function main() {
     },
     {
       id: 'usr_seed_kabir',
-      email: 'kabir.demo@kuchbhi.lol',
+      email: 'kabir.demo@ajeeb.lol',
       password: 'DemoUser!2026',
       role: 'user',
       username: 'kabir_builds',
@@ -57,7 +57,7 @@ async function main() {
     },
     {
       id: 'usr_seed_meera',
-      email: 'meera.demo@kuchbhi.lol',
+      email: 'meera.demo@ajeeb.lol',
       password: 'DemoUser!2026',
       role: 'user',
       username: 'meera_chaos',

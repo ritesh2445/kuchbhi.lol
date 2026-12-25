@@ -34,7 +34,7 @@ export default function ForgotPasswordPage() {
         {done ? (
           <div className="space-y-4">
             <p className="p-3 rounded-xl bg-acid text-[#0f0f0f] border-2 border-border text-sm font-bold">
-              If that email exists on KuchBhi, a reset link is on its way.
+              If that email exists on Ajeeb, a reset link is on its way.
             </p>
             {devPath && (
               <Link href={devPath} className="kb-btn bg-coral text-white w-full text-sm">

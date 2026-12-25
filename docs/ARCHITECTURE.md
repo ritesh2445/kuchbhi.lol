@@ -1,14 +1,14 @@
-# KuchBhi (`kuchbhi.lol`) — Product & System Architecture
+# Ajeeb (`ajeeb.lol`) — Product & System Architecture
 
-> "Life is boring. KuchBhi isn't."
+> "Life is boring. Ajeeb isn't."
 
 ## 1. Product Philosophy & Assumptions
 
-KuchBhi is an unconventional 18+ social task marketplace launching in India with international currency/region support built into the schema.
+Ajeeb is an unconventional 18+ social task marketplace launching in India with international currency/region support built into the schema.
 
 **Key Assumptions Documented:**
 1. **Age policy**: Strictly 18+. Every account confirms 18+ eligibility on signup. Dating & Meetup activities require explicit opt-in (`dating_opt_in`) and explicit mutual consent — the platform never auto-matches users for romantic or physical encounters.
-2. **Payments & Escrow honesty**: KuchBhi never claims to operate regulated escrow. Paid tasks are modeled as platform-facilitated payment tracking with configurable commission (`commission_rate_bps`, default 10% = 1000 bps), provider-verified webhooks, completion confirmation, cancellation rules, and admin-assisted refunds.
+2. **Payments & Escrow honesty**: Ajeeb never claims to operate regulated escrow. Paid tasks are modeled as platform-facilitated payment tracking with configurable commission (`commission_rate_bps`, default 10% = 1000 bps), provider-verified webhooks, completion confirmation, cancellation rules, and admin-assisted refunds.
 3. **7-day public content lifecycle**: Published tasks stay publicly discoverable for a maximum of 7 days (`expires_at <= published_at + 7 days`). Query-time filters AND the scheduled cleanup job enforce expiry immediately. User accounts, payment transactions, webhook events, reviews, disputes, moderation logs, and security audit logs are preserved separately for legal and financial compliance.
 4. **Local development fallbacks**: When external credentials (`TURSO_AUTH_TOKEN`, `R2_*`, `RAZORPAY_*`, `STRIPE_*`, `RESEND_API_KEY`, `GOOGLE_*`) are absent, the app runs against clean local adapters (libSQL local file, signed local disk uploads, HMAC-signed sandbox mock payment provider, DB-backed email outbox). The UI clearly labels sandbox/unconfigured external modes and never fakes live third-party integrations.
 

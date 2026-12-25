@@ -1,4 +1,4 @@
-# KuchBhi (`kuchbhi.lol`) — Post-Launch Weekly Feature Roadmap
+# Ajeeb (`ajeeb.lol`) — Post-Launch Weekly Feature Roadmap
 
 Core marketplace, Surprise Me, social discovery, payments, messaging, notifications, 7-day lifecycle, moderation, admin panel, SEO, and test suite ship in **v1.0**.
 

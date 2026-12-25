@@ -10,7 +10,7 @@ export default function SafetyPage() {
         <span className="kb-pill bg-coral text-white">Adults 18+ Only</span>
         <h1 className="font-display font-black text-4xl">Safety & Moderation Policy</h1>
         <p className="text-sm leading-relaxed">
-          KuchBhi exists for weird, fun, useful, and creative experiences between consenting adults. To keep the playground awesome, the following are strictly prohibited:
+          Ajeeb exists for weird, fun, useful, and creative experiences between consenting adults. To keep the playground awesome, the following are strictly prohibited:
         </p>
         <ul className="list-disc pl-6 space-y-2 text-sm">
           <li>Illegal activities, controlled substances, weapons, fraud, or stolen data.</li>

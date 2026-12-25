@@ -23,7 +23,7 @@ export const registerSchema = z.object({
   city: z.string().trim().max(80).optional().default(''),
   country: z.string().trim().length(2).optional().default('IN'),
   ageVerified18Plus: z.literal(true, {
-    errorMap: () => ({ message: 'You must confirm you are 18 or older to join KuchBhi.' }),
+    errorMap: () => ({ message: 'You must confirm you are 18 or older to join Ajeeb.' }),
   }),
 });
 

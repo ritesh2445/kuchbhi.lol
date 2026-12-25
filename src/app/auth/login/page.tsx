@@ -51,8 +51,8 @@ function LoginForm() {
     <div className="max-w-md mx-auto px-4 py-14">
       <div className="kb-card p-7 md:p-8 bg-surface">
         <span className="kb-pill bg-acid text-[#0f0f0f] mb-3 -rotate-2">Back for more?</span>
-        <h1 className="font-display font-black text-3xl tracking-tight mb-2">Log in to KuchBhi</h1>
-        <p className="text-sm text-muted mb-6">Life is boring. KuchBhi isn&apos;t.</p>
+        <h1 className="font-display font-black text-3xl tracking-tight mb-2">Log in to Ajeeb</h1>
+        <p className="text-sm text-muted mb-6">Life is boring. Ajeeb isn&apos;t.</p>
 
         {error && (
           <div className="mb-4 p-3 rounded-xl bg-coral text-white border-2 border-border text-xs font-bold">

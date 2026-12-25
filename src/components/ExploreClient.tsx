@@ -107,7 +107,7 @@ export function ExploreClient({
             <Compass className="w-3.5 h-3.5" /> Live 7-Day Feed
           </span>
           <h1 className="font-display font-black text-4xl md:text-5xl tracking-tight">
-            Explore KuchBhi Drops
+            Explore Ajeeb Drops
           </h1>
           <p className="text-sm text-muted mt-1 font-mono">
             {total} active {total === 1 ? 'task' : 'tasks'} · Expired drops auto-vanish

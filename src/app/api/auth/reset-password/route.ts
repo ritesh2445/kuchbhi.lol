@@ -28,7 +28,7 @@ export async function POST(req: NextRequest) {
       userId,
       type: 'security_alert',
       title: 'Password changed',
-      body: 'Your KuchBhi password was updated and all active sessions were signed out.',
+      body: 'Your Ajeeb password was updated and all active sessions were signed out.',
       linkUrl: '/auth/login',
     });
 

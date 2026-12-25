@@ -9,7 +9,7 @@ export const metadata: Metadata = {
     'Pin your task as a Hot Drop from ₹99, get Mystery Box priority, or sponsor a 7-day brand/creator challenge built for Instagram Reels & YouTube Shorts.',
   alternates: { canonical: '/sponsor' },
   openGraph: {
-    title: 'Boost & Sponsor a 7-Day Drop | KuchBhi.lol',
+    title: 'Boost & Sponsor a 7-Day Drop | Ajeeb.lol',
     description:
       'Hot Drop pins from ₹99 and viral brand/creator sponsored challenges (₹5k–₹25k) on India\'s chaotic bounty board.',
     url: '/sponsor',
@@ -60,7 +60,7 @@ const BOOST_TIERS = [
       'Eligible to be picked for daily Reel feature',
     ],
     cta: 'Book Mystery Slot',
-    href: 'mailto:hello@kuchbhi.lol?subject=Mystery%20Box%20Priority%20Slot%20(%E2%82%B9499)',
+    href: 'mailto:hello@ajeeb.lol?subject=Mystery%20Box%20Priority%20Slot%20(%E2%82%B9499)',
   },
 ];
 
@@ -126,7 +126,7 @@ export default function SponsorPage() {
               Sponsored 7-Day Challenge — <span className="text-acid">₹5,000 to ₹25,000</span>
             </h2>
             <p className="text-sm md:text-base text-[#faf6eb]/85 max-w-2xl mb-5">
-              Drop a branded challenge (e.g. <em>&ldquo;Best 15-sec roast of our new iced coffee wins ₹5,000&rdquo;</em>). We feature it at the top of KuchBhi.lol, slot it into Surprise Me, and shout it out in our daily Reels &amp; Shorts lineup.
+              Drop a branded challenge (e.g. <em>&ldquo;Best 15-sec roast of our new iced coffee wins ₹5,000&rdquo;</em>). We feature it at the top of Ajeeb.lol, slot it into Surprise Me, and shout it out in our daily Reels &amp; Shorts lineup.
             </p>
             <div className="flex flex-wrap gap-3 text-xs font-mono text-acid">
               <span className="inline-flex items-center gap-1"><Zap className="w-3.5 h-3.5" /> Custom prize pool</span>
@@ -137,13 +137,13 @@ export default function SponsorPage() {
 
           <div className="lg:col-span-4 flex flex-col gap-3">
             <a
-              href="mailto:hello@kuchbhi.lol?subject=Sponsor%20a%207-Day%20KuchBhi%20Challenge"
+              href="mailto:hello@ajeeb.lol?subject=Sponsor%20a%207-Day%20Ajeeb%20Challenge"
               className="kb-btn bg-acid text-[#0f0f0f] border-[#0f0f0f] text-sm py-3.5 w-full"
             >
               Book a Sponsored Drop <ArrowRight className="w-4 h-4" />
             </a>
             <p className="text-[11px] font-mono text-[#faf6eb]/70 text-center">
-              Email: hello@kuchbhi.lol · Paid bounties carry a 15% platform fee (min ₹199).
+              Email: hello@ajeeb.lol · Paid bounties carry a 15% platform fee (min ₹199).
             </p>
           </div>
         </div>

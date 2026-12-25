@@ -9,7 +9,7 @@ import { ApiError, jsonError, jsonOk } from '@/lib/http';
 export async function POST(req: NextRequest) {
   try {
     const rawBody = await req.text();
-    const providerHeader = (req.headers.get('x-kuchbhi-provider') || req.nextUrl.searchParams.get('provider') || 'mock').toLowerCase();
+    const providerHeader = (req.headers.get('x-ajeeb-provider') || req.nextUrl.searchParams.get('provider') || 'mock').toLowerCase();
     const provider: PaymentProviderName =
       providerHeader === 'razorpay' ? 'razorpay' : providerHeader === 'stripe' ? 'stripe' : 'mock';
 
@@ -18,7 +18,7 @@ export async function POST(req: NextRequest) {
         ? req.headers.get('x-razorpay-signature')
         : provider === 'stripe'
         ? req.headers.get('stripe-signature')
-        : req.headers.get('x-kuchbhi-signature');
+        : req.headers.get('x-ajeeb-signature');
 
     const verified = verifyWebhookSignature(provider, rawBody, signatureHeader);
     if (!verified) {

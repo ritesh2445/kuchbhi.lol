@@ -1,10 +1,10 @@
-# KuchBhi (`kuchbhi.lol`)
+# Ajeeb (`ajeeb.lol`)
 
-> **Life is boring. KuchBhi isn't.**
+> **Life is boring. Ajeeb isn't.**
 
 An unconventional 18+ social task marketplace built with Next.js 15, React 19, TypeScript, Tailwind CSS, Framer Motion, Turso (libSQL), Cloudflare R2 signed uploads, and pluggable webhook-verified payments (Mock Sandbox, Razorpay, Stripe).
 
-## What Makes KuchBhi Different
+## What Makes Ajeeb Different
 
 - **Zero AI-slop poster aesthetic**: Asymmetric ransom-note hero, masking-tape pinned task cards, halftone paper grain, starburst seals, tilted hazard-stripe marquee, dark & light themes.
 - **Healthy psychological engagement loops**:
@@ -32,8 +32,8 @@ npm run dev
 ```
 
 Default seeded accounts (dev only):
-- **Super Admin**: `admin@kuchbhi.lol` / `KuchBhiAdmin!2026`
-- **Demo Users**: `ananya.demo@kuchbhi.lol`, `kabir.demo@kuchbhi.lol`, `meera.demo@kuchbhi.lol` / `DemoUser!2026`
+- **Super Admin**: `admin@ajeeb.lol` / `AjeebAdmin!2026`
+- **Demo Users**: `ananya.demo@ajeeb.lol`, `kabir.demo@ajeeb.lol`, `meera.demo@ajeeb.lol` / `DemoUser!2026`
 
 ## Commands
 

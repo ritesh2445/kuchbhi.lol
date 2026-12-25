@@ -5,8 +5,8 @@ const nextConfig = {
     remotePatterns: [
       { protocol: 'https', hostname: '**.r2.dev' },
       { protocol: 'https', hostname: '**.r2.cloudflarestorage.com' },
-      { protocol: 'https', hostname: 'kuchbhi.lol' },
-      { protocol: 'https', hostname: '**.kuchbhi.lol' },
+      { protocol: 'https', hostname: 'ajeeb.lol' },
+      { protocol: 'https', hostname: '**.ajeeb.lol' },
     ],
   },
   async headers() {

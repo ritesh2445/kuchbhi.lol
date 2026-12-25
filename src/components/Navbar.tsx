@@ -55,10 +55,10 @@ export function Navbar() {
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2 shrink-0 group min-w-0">
             <span className="inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-acid text-[#111111] border-2 border-border shadow-sticker-sm font-display font-black text-base sm:text-lg -rotate-3 group-hover:rotate-3 transition-transform shrink-0">
-              K!
+              A!
             </span>
             <span className="font-display font-black text-lg sm:text-xl tracking-tight leading-none whitespace-nowrap">
-              Kuch<span className="text-coral">Bhi</span>
+              Aje<span className="text-coral">eb</span>
               <span className="hidden sm:inline text-xs font-mono text-muted ml-0.5">.lol</span>
             </span>
           </Link>

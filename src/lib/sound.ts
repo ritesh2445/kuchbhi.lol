@@ -101,7 +101,7 @@ export function triggerHaptic(sfx: SoundEffect, forceMuted?: boolean): void {
 }
 
 /**
- * Zero-dependency Web Audio API sound + haptic synthesizer for KuchBhi.lol.
+ * Zero-dependency Web Audio API sound + haptic synthesizer for Ajeeb.lol.
  * Gives every tap, spin, reveal, and save a tactile, arcade-like pop without loading MP3s.
  */
 export function playSound(sfx: SoundEffect, forceMuted?: boolean): void {

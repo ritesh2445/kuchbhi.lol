@@ -153,7 +153,7 @@ function CreateTaskForm() {
         <div className="kb-card p-8 bg-surface">
           <h1 className="font-display font-black text-3xl mb-3">Sign in to pin a task</h1>
           <p className="text-sm text-muted mb-6">
-            You need an 18+ KuchBhi account so applicants can apply, chat, and get paid safely.
+            You need an 18+ Ajeeb account so applicants can apply, chat, and get paid safely.
           </p>
           <div className="flex justify-center gap-3">
             <Link href="/auth/login?next=/tasks/new" className="kb-btn bg-surface">
@@ -177,7 +177,7 @@ function CreateTaskForm() {
           <Clock className="w-3.5 h-3.5" /> Lives Publicly for 7 Days
         </span>
         <h1 className="font-display font-black text-4xl md:text-5xl tracking-tight">
-          Post a KuchBhi Task
+          Post a Ajeeb Task
         </h1>
         <p className="text-sm text-muted mt-1">
           Weird side quests, real paid gigs, creative dares, café hops. Keep it legal, safe, and consensual.

@@ -70,7 +70,7 @@ export default function AdminPage() {
         <div className="kb-card p-8 bg-surface">
           <ShieldAlert className="w-10 h-10 mx-auto text-coral mb-3" />
           <h1 className="font-display font-black text-2xl mb-2">Staff access only</h1>
-          <p className="text-sm text-muted mb-5">This console requires an authorized KuchBhi staff role.</p>
+          <p className="text-sm text-muted mb-5">This console requires an authorized Ajeeb staff role.</p>
           <Link href="/" className="kb-btn bg-acid text-[#0f0f0f]">Return Home</Link>
         </div>
       </div>
@@ -92,7 +92,7 @@ export default function AdminPage() {
       <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
         <div>
           <span className="kb-pill bg-coral text-white mb-1">Role: {user?.role}</span>
-          <h1 className="font-display font-black text-3xl md:text-4xl">KuchBhi Admin Console</h1>
+          <h1 className="font-display font-black text-3xl md:text-4xl">Ajeeb Admin Console</h1>
         </div>
         <button type="button" onClick={runExpiry} className="kb-btn bg-acid text-[#0f0f0f] text-xs">
           <RefreshCw className="w-4 h-4" /> Run 7-Day Expiry Sweep

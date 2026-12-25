@@ -1,5 +1,5 @@
 /**
- * Live HTTP E2E journey test against a running KuchBhi server (default http://localhost:3000).
+ * Live HTTP E2E journey test against a running Ajeeb server (default http://localhost:3000).
  * Exercises:
  *   1. User registration -> profile update -> task creation
  *   2. Second user registration -> apply -> creator accepts
@@ -64,7 +64,7 @@ async function main() {
   const regC = await req(creator, '/api/auth/register', {
     method: 'POST',
     body: JSON.stringify({
-      email: `creator_${suffix}@test.kuchbhi.lol`,
+      email: `creator_${suffix}@test.ajeeb.lol`,
       password: 'Password123',
       username: `cr_${suffix}`.slice(0, 20),
       displayName: 'E2E Creator',
@@ -77,7 +77,7 @@ async function main() {
   // Profile update
   const profC = await req(creator, '/api/profile', {
     method: 'PATCH',
-    body: JSON.stringify({ bio: 'Testing KuchBhi end-to-end!', interests: ['Gaming', 'Photography'] }),
+    body: JSON.stringify({ bio: 'Testing Ajeeb end-to-end!', interests: ['Gaming', 'Photography'] }),
   });
   assert(profC.status === 200 && profC.json?.ok, 'Creator profile update failed');
 
@@ -104,7 +104,7 @@ async function main() {
   const regW = await req(worker, '/api/auth/register', {
     method: 'POST',
     body: JSON.stringify({
-      email: `worker_${suffix}@test.kuchbhi.lol`,
+      email: `worker_${suffix}@test.ajeeb.lol`,
       password: 'Password123',
       username: `wk_${suffix}`.slice(0, 20),
       displayName: 'E2E Worker',
@@ -184,8 +184,8 @@ async function main() {
   const adminLogin = await req(admin, '/api/auth/login', {
     method: 'POST',
     body: JSON.stringify({
-      email: process.env.SEED_ADMIN_EMAIL || 'admin@kuchbhi.lol',
-      password: process.env.SEED_ADMIN_PASSWORD || 'KuchBhiAdmin!2026',
+      email: process.env.SEED_ADMIN_EMAIL || 'admin@ajeeb.lol',
+      password: process.env.SEED_ADMIN_PASSWORD || 'AjeebAdmin!2026',
     }),
   });
   assert(adminLogin.status === 200, 'Admin login failed');

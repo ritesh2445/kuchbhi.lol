@@ -17,7 +17,7 @@ export async function GET(
   const { key } = await context.params;
   const rel = key.join('/');
   const baseDir = process.env.VERCEL
-    ? path.resolve('/tmp', 'kuchbhi-uploads')
+    ? path.resolve('/tmp', 'ajeeb-uploads')
     : path.resolve(process.cwd(), 'data', 'uploads');
   const fullPath = path.resolve(baseDir, rel);
 

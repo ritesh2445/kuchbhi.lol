@@ -1,7 +1,7 @@
 import { ImageResponse } from 'next/og';
 
 export const runtime = 'edge';
-export const alt = "KuchBhi.lol — India's 7-Day Chaotic Bounty Board";
+export const alt = "Ajeeb.lol — India's 7-Day Chaotic Bounty Board";
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
@@ -44,10 +44,10 @@ export default function OpenGraphImage() {
                 fontWeight: 900,
               }}
             >
-              K!
+              A!
             </div>
             <div style={{ display: 'flex', fontSize: '42px', fontWeight: 900, letterSpacing: '-0.03em' }}>
-              Kuch<span style={{ color: '#ff4d1f' }}>Bhi</span>.lol
+              Aje<span style={{ color: '#ff4d1f' }}>eb</span>.lol
             </div>
           </div>
 
@@ -94,7 +94,7 @@ export default function OpenGraphImage() {
             color: '#a49f94',
           }}
         >
-          <span>kuchbhi.lol</span>
+          <span>ajeeb.lol</span>
           <span>18+ · Paid Bounties &amp; Viral Challenges</span>
         </div>
       </div>

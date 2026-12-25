@@ -54,7 +54,7 @@ export async function POST(req: NextRequest) {
       throw new ApiError(
         400,
         'POLICY_VIOLATION',
-        `This task violates KuchBhi safety rules (${safety.flagReason}). Keep tasks safe, legal, and consensual.`
+        `This task violates Ajeeb safety rules (${safety.flagReason}). Keep tasks safe, legal, and consensual.`
       );
     }
 

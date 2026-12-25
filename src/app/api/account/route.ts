@@ -22,7 +22,7 @@ export async function DELETE(req: NextRequest) {
             SET email = ?, password_hash = NULL, status = 'deleted',
                 deletion_requested_at = ?, deleted_at = ?, updated_at = ?
             WHERE id = ?`,
-      args: [`deleted_${anonSuffix}@deleted.kuchbhi.invalid`, nowIso, nowIso, nowIso, user.id],
+      args: [`deleted_${anonSuffix}@deleted.ajeeb.invalid`, nowIso, nowIso, nowIso, user.id],
     });
 
     await db.execute({

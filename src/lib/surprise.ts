@@ -23,7 +23,7 @@ export const SURPRISE_PROMPTS: SurprisePrompt[] = [
   {
     key: 'cafe-explorer',
     title: 'Find someone to explore a hidden café with',
-    description: 'Pick a neighborhood café with under 50 reviews and invite a fellow KuchBhi human for an opt-in, mutually agreed filter coffee mission.',
+    description: 'Pick a neighborhood café with under 50 reviews and invite a fellow Ajeeb human for an opt-in, mutually agreed filter coffee mission.',
     categorySlug: 'social-experiences',
     suggestedType: 'free',
     estimatedTime: '90 min',

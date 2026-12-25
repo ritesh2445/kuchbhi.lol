@@ -8,10 +8,10 @@ export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
   title: 'Surprise Me — Random Cash Bounties & Chaos Dares',
   description:
-    'Spin the KuchBhi.lol Mystery Box to pull a random paid bounty (₹199+), weird dare, or free challenge. Great for daily Reels & Shorts.',
+    'Spin the Ajeeb.lol Mystery Box to pull a random paid bounty (₹199+), weird dare, or free challenge. Great for daily Reels & Shorts.',
   alternates: { canonical: '/surprise' },
   openGraph: {
-    title: 'Surprise Me — Random Cash Bounties & Chaos Dares | KuchBhi.lol',
+    title: 'Surprise Me — Random Cash Bounties & Chaos Dares | Ajeeb.lol',
     description: 'Spin the mystery box for a live paid gig or wild free challenge.',
     url: '/surprise',
   },
@@ -23,7 +23,7 @@ export default async function SurprisePage() {
     <div className="max-w-5xl mx-auto px-4 py-10 md:py-16">
       <div className="text-center mb-10">
         <span className="kb-pill bg-acid text-[#0f0f0f] mb-3 -rotate-2">
-          KuchBhi Signature Machine
+          Ajeeb Signature Machine
         </span>
         <h1 className="font-display font-black text-4xl sm:text-5xl md:text-6xl tracking-tight mb-3">
           Spin the <span className="text-coral">Surprise</span> Box.

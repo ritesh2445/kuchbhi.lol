@@ -61,11 +61,11 @@ export async function POST(req: NextRequest) {
 
     await sendEmail({
       to: data.email,
-      subject: 'Welcome to KuchBhi — verify your email',
-      text: `Hey ${data.displayName},\n\nVerify your KuchBhi account: ${verifyUrl}\n\nLife is boring. KuchBhi isn't.`,
+      subject: 'Welcome to Ajeeb — verify your email',
+      text: `Hey ${data.displayName},\n\nVerify your Ajeeb account: ${verifyUrl}\n\nLife is boring. Ajeeb isn't.`,
       html: renderEmailShell(
         'Welcome to the chaos!',
-        `<p>Hey <strong>${data.displayName}</strong>,</p><p>Tap below to verify your email and unlock all KuchBhi features.</p>`,
+        `<p>Hey <strong>${data.displayName}</strong>,</p><p>Tap below to verify your email and unlock all Ajeeb features.</p>`,
         'Verify My Email',
         verifyUrl
       ),

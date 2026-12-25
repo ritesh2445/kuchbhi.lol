@@ -22,7 +22,7 @@ export async function sendEmail(msg: EmailMessage): Promise<EmailSendResult> {
   const id = newId('eml');
   const now = new Date().toISOString();
   const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.EMAIL_FROM || 'KuchBhi <noreply@kuchbhi.lol>';
+  const from = process.env.EMAIL_FROM || 'Ajeeb <noreply@ajeeb.lol>';
 
   if (!apiKey) {
     await db.execute({
@@ -79,12 +79,12 @@ export function renderEmailShell(title: string, bodyHtml: string, ctaLabel?: str
       : '';
   return `<!doctype html><html><body style="background:#FBF8F1;color:#111111;font-family:Inter,Arial,sans-serif;padding:24px">
     <div style="max-width:560px;margin:0 auto;background:#FFFFFF;border:2px solid #111111;border-radius:16px;padding:28px;box-shadow:5px 5px 0 #111111">
-      <div style="font-weight:900;font-size:20px;letter-spacing:-0.03em;margin-bottom:16px">KUCH<span style="color:#FF4D1F">BHI</span>.LOL</div>
+      <div style="font-weight:900;font-size:20px;letter-spacing:-0.03em;margin-bottom:16px">AJE<span style="color:#FF4D1F">EB</span>.LOL</div>
       <h1 style="font-size:22px;margin:0 0 12px">${title}</h1>
       <div style="font-size:15px;line-height:1.55;color:#27272A">${bodyHtml}</div>
       ${cta}
       <hr style="border:none;border-top:2px solid #E4E4E7;margin:24px 0" />
-      <p style="font-size:12px;color:#71717A;margin:0">Life is boring. KuchBhi isn't. · 18+ Social Task Marketplace</p>
+      <p style="font-size:12px;color:#71717A;margin:0">Life is boring. Ajeeb isn't. · 18+ Social Task Marketplace</p>
     </div>
   </body></html>`;
 }

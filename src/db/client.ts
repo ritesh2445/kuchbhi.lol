@@ -14,12 +14,12 @@ export function getDatabaseUrl(): string {
     if (!warnedEphemeral) {
       warnedEphemeral = true;
       console.warn(
-        '[KuchBhi DB] TURSO_DATABASE_URL not set on Vercel — falling back to ephemeral /tmp/kuchbhi.db. Set TURSO_DATABASE_URL and TURSO_AUTH_TOKEN for persistent production storage.'
+        '[Ajeeb DB] TURSO_DATABASE_URL not set on Vercel — falling back to ephemeral /tmp/ajeeb.db. Set TURSO_DATABASE_URL and TURSO_AUTH_TOKEN for persistent production storage.'
       );
     }
-    return 'file:/tmp/kuchbhi.db';
+    return 'file:/tmp/ajeeb.db';
   }
-  return 'file:./data/kuchbhi.db';
+  return 'file:./data/ajeeb.db';
 }
 
 export function getDb(): Client {
