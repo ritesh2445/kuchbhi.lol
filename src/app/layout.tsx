@@ -6,7 +6,6 @@ import { SoundProvider } from '@/components/SoundProvider';
 import { ToastProvider } from '@/components/ToastProvider';
 import { AuthProvider } from '@/components/AuthProvider';
 import { Navbar } from '@/components/Navbar';
-import { ScrollProgressBar } from '@/components/ScrollProgressBar';
 import { Footer } from '@/components/Footer';
 import { getAppBaseUrl } from '@/lib/url';
 
@@ -135,8 +134,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <AuthProvider>
               <ToastProvider>
                 <Navbar />
-                <ScrollProgressBar />
-                <main className="flex-1">{children}</main>
+                <main className="flex-1 overflow-x-clip">{children}</main>
                 <Footer />
               </ToastProvider>
             </AuthProvider>

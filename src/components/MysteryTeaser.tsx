@@ -50,8 +50,8 @@ export function MysteryTeaser({ task }: { task: TaskCardItem | null }) {
               </span>{' '}
               {task.category.name.toLowerCase()} quest.
             </p>
-            <div className="relative rounded-xl border-2 border-dashed border-[#faf6eb]/40 p-4 my-4 bg-white/5 overflow-hidden">
-              <p className="font-display font-bold text-lg blur-md select-none opacity-60">
+            <div className="relative rounded-xl border-2 border-dashed border-[#faf6eb]/40 p-4 my-4 bg-white/5 overflow-hidden min-h-[92px] flex items-center justify-center">
+              <p className="font-display font-bold text-base sm:text-lg blur-md select-none opacity-60 text-center">
                 {task.title} — {task.description.slice(0, 90)}
               </p>
               <motion.button
@@ -60,7 +60,7 @@ export function MysteryTeaser({ task }: { task: TaskCardItem | null }) {
                 whileTap={{ scale: 0.95 }}
                 onClick={crack}
                 data-sfx="stamp"
-                className="kb-btn kb-btn-shine bg-acid text-[#0f0f0f] border-[#0f0f0f] absolute inset-0 m-auto w-fit h-fit px-5 py-2.5 text-sm shadow-sticker-coral"
+                className="kb-btn kb-btn-shine bg-acid text-[#0f0f0f] border-[#0f0f0f] absolute inset-0 m-auto w-fit h-fit px-4 sm:px-5 py-2.5 text-xs sm:text-sm whitespace-nowrap shadow-sticker-coral"
               >
                 <LockOpen className="w-4 h-4" /> RIP TAPE TO REVEAL
               </motion.button>

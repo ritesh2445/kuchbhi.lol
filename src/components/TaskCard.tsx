@@ -13,12 +13,12 @@ import { useSound } from './SoundProvider';
 import { cn } from '@/lib/ids';
 
 const TILT_CLASSES = [
-  '-rotate-[0.9deg]',
-  'rotate-[0.8deg]',
-  '-rotate-[0.4deg]',
-  'rotate-[1.1deg]',
-  '-rotate-[1.1deg]',
-  'rotate-[0.5deg]',
+  'sm:-rotate-[0.8deg]',
+  'sm:rotate-[0.7deg]',
+  'sm:-rotate-[0.4deg]',
+  'sm:rotate-[0.9deg]',
+  'sm:-rotate-[0.9deg]',
+  'sm:rotate-[0.5deg]',
 ];
 
 export function TaskCard({

@@ -68,7 +68,7 @@ export function QuestStampCard() {
         />
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+      <div className="grid grid-cols-1 min-[420px]:grid-cols-2 sm:grid-cols-5 gap-2">
         {STAMP_STEPS.map((step) => {
           const checked = Boolean(stamps[step.key]);
           return (

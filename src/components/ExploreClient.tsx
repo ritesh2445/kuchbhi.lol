@@ -114,7 +114,7 @@ export function ExploreClient({
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Link href="/surprise" className="kb-btn bg-acid text-[#0f0f0f] text-sm">
             <Sparkles className="w-4 h-4" /> Surprise Me
           </Link>

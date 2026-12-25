@@ -155,7 +155,7 @@ export function SurpriseBox({
         {/* Hazard top strip */}
         <div className="h-3.5 w-full kb-hazard-stripe border-b-[2.5px] border-border" />
 
-        <div className={compact ? 'p-6 md:p-8' : 'p-7 md:p-10'}>
+        <div className={compact ? 'p-4 sm:p-6 md:p-8' : 'p-4 sm:p-7 md:p-10'}>
           <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
             <div className="flex items-center gap-2">
               <span className="kb-pill bg-[#0f0f0f] text-acid border-border -rotate-2">
@@ -273,7 +273,7 @@ export function SurpriseBox({
                     )}
                   </div>
 
-                  <h3 className="font-display font-black text-2xl md:text-3xl leading-tight tracking-tight mb-2">
+                  <h3 className="font-display font-black text-xl sm:text-2xl md:text-3xl leading-tight tracking-tight mb-2">
                     {result.item.title}
                   </h3>
                   <p className="text-sm md:text-base text-muted mb-5 max-w-2xl">

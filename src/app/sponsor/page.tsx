@@ -86,7 +86,7 @@ export default function SponsorPage() {
           <div
             key={tier.name}
             className={`kb-card p-6 flex flex-col ${tier.bg} ${tier.text} ${
-              idx === 1 ? 'md:-translate-y-2 rotate-[0.8deg]' : idx === 0 ? '-rotate-[0.6deg]' : 'rotate-[0.5deg]'
+              idx === 1 ? 'md:-translate-y-2 sm:rotate-[0.8deg]' : idx === 0 ? 'sm:-rotate-[0.6deg]' : 'sm:rotate-[0.5deg]'
             }`}
           >
             <div className="flex items-center justify-between gap-2 mb-4">

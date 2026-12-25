@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
@@ -41,20 +41,25 @@ export function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  useEffect(() => {
+    setMenuOpen(false);
+    setMobileOpen(false);
+  }, [pathname]);
+
   const isStaff = user && ['support_agent', 'moderator', 'admin', 'super_admin'].includes(user.role);
 
   return (
     <>
-      <header className="sticky top-0 z-40 bg-paper/90 backdrop-blur-md border-b-2 border-border">
-        <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+      <header className="sticky top-0 z-40 bg-paper/95 backdrop-blur-md border-b-2 border-border w-full">
+        <div className="max-w-7xl mx-auto px-3 sm:px-4 h-16 flex items-center justify-between gap-2 sm:gap-3">
           {/* Logo */}
-          <Link href="/" className="flex items-center gap-2 shrink-0 group">
-            <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-acid text-[#111111] border-2 border-border shadow-sticker-sm font-display font-black text-lg -rotate-3 group-hover:rotate-3 transition-transform">
+          <Link href="/" className="flex items-center gap-2 shrink-0 group min-w-0">
+            <span className="inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-acid text-[#111111] border-2 border-border shadow-sticker-sm font-display font-black text-base sm:text-lg -rotate-3 group-hover:rotate-3 transition-transform shrink-0">
               K!
             </span>
-            <span className="font-display font-black text-xl tracking-tight leading-none">
+            <span className="font-display font-black text-lg sm:text-xl tracking-tight leading-none whitespace-nowrap">
               Kuch<span className="text-coral">Bhi</span>
-              <span className="text-xs font-mono text-muted ml-0.5">.lol</span>
+              <span className="hidden sm:inline text-xs font-mono text-muted ml-0.5">.lol</span>
             </span>
           </Link>
 
@@ -82,13 +87,13 @@ export function Navbar() {
           </nav>
 
           {/* Actions */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               type="button"
               onClick={toggleMute}
               aria-label={muted ? 'Unmute sound effects' : 'Mute sound effects'}
               title={muted ? 'SFX Off — tap to enable' : 'SFX On — tap to mute'}
-              className="w-9 h-9 rounded-xl border-2 border-border bg-surface flex items-center justify-center hover:bg-surface-2 transition-transform active:scale-90"
+              className="hidden sm:flex w-9 h-9 rounded-xl border-2 border-border bg-surface items-center justify-center hover:bg-surface-2 transition-transform active:scale-90 shrink-0"
             >
               {muted ? <VolumeX className="w-4 h-4 text-muted" /> : <Volume2 className="w-4 h-4 text-coral" />}
             </button>
@@ -96,14 +101,14 @@ export function Navbar() {
               type="button"
               onClick={toggleTheme}
               aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
-              className="w-9 h-9 rounded-xl border-2 border-border bg-surface flex items-center justify-center hover:bg-surface-2 transition-transform active:scale-90"
+              className="w-9 h-9 rounded-xl border-2 border-border bg-surface flex items-center justify-center hover:bg-surface-2 transition-transform active:scale-90 shrink-0"
             >
               {theme === 'light' ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4 text-acid" />}
             </button>
 
             <Link
               href="/tasks/new"
-              className="hidden sm:inline-flex kb-btn bg-coral text-white py-2 px-3.5 text-sm hover:brightness-105"
+              className="hidden sm:inline-flex kb-btn bg-coral text-white py-2 px-3.5 text-sm whitespace-nowrap shrink-0 hover:brightness-105"
             >
               <Plus className="w-4 h-4 stroke-[3]" />
               Post Task
@@ -196,17 +201,20 @@ export function Navbar() {
                 </Link>
                 <Link
                   href="/auth/register"
-                  className="kb-btn bg-acid text-[#111111] py-2 px-3.5 text-sm"
+                  className="kb-btn bg-acid text-[#111111] py-1.5 sm:py-2 px-2.5 sm:px-3.5 text-xs sm:text-sm whitespace-nowrap shrink-0"
                 >
-                  Join 18+
+                  Join<span className="hidden sm:inline"> 18+</span>
                 </Link>
               </div>
             )}
 
             <button
               type="button"
-              className="md:hidden w-9 h-9 rounded-xl border-2 border-border bg-surface flex items-center justify-center"
-              onClick={() => setMobileOpen((o) => !o)}
+              className="md:hidden w-9 h-9 rounded-xl border-2 border-border bg-surface flex items-center justify-center shrink-0"
+              onClick={() => {
+                setMenuOpen(false);
+                setMobileOpen((o) => !o);
+              }}
               aria-label="Toggle mobile menu"
               aria-expanded={mobileOpen}
             >
@@ -236,6 +244,14 @@ export function Navbar() {
                 </Link>
               );
             })}
+            <button
+              type="button"
+              onClick={toggleMute}
+              className="sm:hidden w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl font-display font-bold text-sm border-2 border-transparent hover:bg-surface-2"
+            >
+              {muted ? <VolumeX className="w-4 h-4 text-muted" /> : <Volume2 className="w-4 h-4 text-coral" />}
+              Sound Effects: {muted ? 'Off' : 'On'}
+            </button>
             <Link
               href="/tasks/new"
               onClick={() => setMobileOpen(false)}
@@ -267,7 +283,7 @@ export function Navbar() {
 
       {/* Mobile bottom navigation bar */}
       <nav
-        className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-paper/95 backdrop-blur-md border-t-2 border-border px-2 py-1.5 flex items-center justify-around"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-paper/95 backdrop-blur-md border-t-2 border-border px-1.5 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] flex items-center justify-around"
         aria-label="Mobile navigation"
       >
         <Link

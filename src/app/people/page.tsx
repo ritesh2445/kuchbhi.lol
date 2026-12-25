@@ -143,7 +143,7 @@ export default function PeoplePage() {
       )}
 
       <div className="kb-card p-4 bg-surface mb-7 flex flex-wrap items-center gap-3">
-        <div className="flex-1 min-w-[200px] relative">
+        <div className="flex-1 min-w-0 sm:min-w-[200px] w-full relative">
           <Search className="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by name, username, bio..." className="kb-input pl-10" />
         </div>
@@ -161,7 +161,7 @@ export default function PeoplePage() {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {people.map((p, idx) => (
-            <div key={p.id} className={`kb-card kb-card-hover p-5 bg-surface flex flex-col ${idx % 2 === 0 ? '-rotate-[0.6deg]' : 'rotate-[0.6deg]'}`}>
+            <div key={p.id} className={`kb-card kb-card-hover p-5 bg-surface flex flex-col ${idx % 2 === 0 ? 'sm:-rotate-[0.6deg]' : 'sm:rotate-[0.6deg]'}`}>
               <div className="flex items-start gap-3 mb-3">
                 <Avatar src={p.avatarUrl} name={p.displayName} size="lg" />
                 <div className="min-w-0 flex-1">
