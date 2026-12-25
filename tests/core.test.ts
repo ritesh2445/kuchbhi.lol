@@ -18,6 +18,8 @@ import {
 import { getDb, resetDbClientForTests } from '@/db/client';
 import { migrateDatabase, resetMigrationStateForTests } from '@/db/schema';
 import { runExpiryCleanup } from '@/lib/expiry';
+import { DIVE_PROMPT_BANK, getPromptsForPack, scoreDiveAnswer } from '@/lib/dive';
+import { getStoreProduct, STORE_PRODUCTS } from '@/lib/store';
 
 const TEST_DB_PATH = path.resolve(process.cwd(), 'data', 'vitest-ajeeb.db');
 
@@ -232,5 +234,22 @@ describe('Payments, Commission & Webhook Verification', () => {
     });
     expect(replay.processed).toBe(false);
     expect(replay.duplicate).toBe(true);
+  });
+});
+
+describe('Ajeeb Dive Rarity Engine & Monetization Store', () => {
+  it('scores rare answers dramatically deeper than normie surface answers', () => {
+    const prompt = DIVE_PROMPT_BANK.find((p) => p.id === 'p_midnight_snack')!;
+    const common = scoreDiveAnswer(prompt, 'Maggi');
+    const rare = scoreDiveAnswer(prompt, 'bun maska');
+    expect(common.depthMeters).toBeLessThan(1000);
+    expect(rare.depthMeters).toBeGreaterThan(4000);
+    expect(getPromptsForPack('daily', '2026-12-26')).toHaveLength(5);
+  });
+
+  it('exposes valid Ajeeb+ Pass, Pack, and Boost SKUs', () => {
+    expect(STORE_PRODUCTS.length).toBeGreaterThanOrEqual(6);
+    expect(getStoreProduct('ajeeb_pass_monthly')?.priceMinor).toBe(14900);
+    expect(getStoreProduct('streak_freeze_2x')?.priceMinor).toBe(2900);
   });
 });

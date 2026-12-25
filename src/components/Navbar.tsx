@@ -29,8 +29,9 @@ import { cn } from '@/lib/ids';
 
 const NAV_LINKS = [
   { href: '/explore', label: 'Bounties', icon: Compass },
+  { href: '/dive', label: 'Daily Dive', icon: Flame },
   { href: '/surprise', label: 'Surprise Me', icon: Sparkles },
-  { href: '/sponsor', label: 'Boost / Sponsor', icon: Flame },
+  { href: '/sponsor', label: 'Ajeeb+', icon: Users },
 ];
 
 export function Navbar() {
@@ -314,14 +315,14 @@ export function Navbar() {
           <Plus className="w-6 h-6 stroke-[3]" />
         </Link>
         <Link
-          href="/sponsor"
+          href="/dive"
           className={cn(
             'flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[10px] font-mono font-bold',
-            pathname.startsWith('/sponsor') ? 'text-coral' : 'text-muted'
+            pathname.startsWith('/dive') ? 'text-coral' : 'text-muted'
           )}
         >
           <Flame className="w-5 h-5" />
-          Boost
+          Dive
         </Link>
         <Link
           href={user ? '/dashboard' : '/auth/login'}

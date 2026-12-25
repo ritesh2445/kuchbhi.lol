@@ -28,9 +28,9 @@ export function Footer() {
           <h4 className="font-display font-black text-sm uppercase tracking-wider mb-3">Playground</h4>
           <ul className="space-y-2 text-sm text-muted">
             <li><Link href="/explore" className="hover:text-ink font-medium">Explore Bounties</Link></li>
+            <li><Link href="/dive" className="hover:text-ink font-medium">Ajeeb Daily Dive</Link></li>
             <li><Link href="/surprise" className="hover:text-ink font-medium">Surprise Me</Link></li>
-            <li><Link href="/sponsor" className="hover:text-ink font-medium">Boost / Sponsor a Drop</Link></li>
-            <li><Link href="/tasks/new" className="hover:text-ink font-medium">Post a Task (₹199+)</Link></li>
+            <li><Link href="/sponsor" className="hover:text-ink font-medium">Ajeeb+ Pass &amp; Boosts</Link></li>
           </ul>
         </div>
 

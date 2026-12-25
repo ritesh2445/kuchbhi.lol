@@ -21,6 +21,8 @@ import { SurpriseBox } from '@/components/SurpriseBox';
 import { MysteryTeaser } from '@/components/MysteryTeaser';
 import { QuestStampCard } from '@/components/QuestStampCard';
 import { HandArrow, HandUnderline, JaggedDivider, StarburstSeal } from '@/components/Scribbles';
+import { DraggableHeroStickers, GlitchStamp, HoloTiltCard, MagneticWrap } from '@/components/MotionFX';
+import { getDailyIssueNumber } from '@/lib/dive';
 
 export const dynamic = 'force-dynamic';
 
@@ -78,6 +80,7 @@ export default async function HomePage() {
 
       {/* ASYMMETRIC POSTER HERO */}
       <section className="max-w-7xl mx-auto px-4 pt-8 pb-10 sm:pt-10 sm:pb-12 md:pt-14 md:pb-16 relative">
+        <DraggableHeroStickers />
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-center">
           {/* Left: Ransom-note display headline */}
           <div className="lg:col-span-7 relative min-w-0">
@@ -95,9 +98,10 @@ export default async function HomePage() {
                 Life is boring.
               </span>
               <br />
-              <span className="inline-block bg-acid text-[#0f0f0f] border-[3px] border-border px-2.5 sm:px-3 py-0.5 sm:py-1 sm:-rotate-2 shadow-sticker mt-2 mr-2">
-                Ajeeb
-              </span>
+              <GlitchStamp
+                text="Ajeeb"
+                className="bg-acid text-[#0f0f0f] border-[3px] border-border px-2.5 sm:px-3 py-0.5 sm:py-1 sm:-rotate-2 shadow-sticker mt-2 mr-2"
+              />
               <span className="inline-block text-coral relative sm:rotate-1 mt-2">
                 isn&apos;t.
                 <HandUnderline className="absolute -bottom-2 left-0 w-full h-3 sm:h-4 text-ink" />
@@ -105,30 +109,37 @@ export default async function HomePage() {
             </h1>
 
             <p className="text-base sm:text-lg md:text-xl font-medium text-ink/85 max-w-xl mb-6 sm:mb-8 leading-snug">
-              Post a crazy, funny, or useful task starting at <strong className="text-ink">₹199</strong>. Pay someone to pull it off, claim cash bounties, or spin the mystery box. Every drop vanishes in 7 days.
+              Post a crazy, funny, or useful task starting at <strong className="text-ink">₹199</strong>, plunge into the <strong>Daily Ajeeb Dive</strong> rarity game, or spin the mystery box. Every drop vanishes in 7 days.
             </p>
 
-            {/* Primary CTA cluster with hand-drawn arrow */}
+            {/* Primary CTA cluster with magnetic spring pull + hand-drawn arrow */}
             <div className="flex flex-wrap items-center gap-2.5 sm:gap-3.5 relative">
-              <Link
-                href="/tasks/new"
-                className="kb-btn kb-btn-shine bg-coral text-white text-sm sm:text-base md:text-lg px-4 sm:px-6 py-3 sm:py-3.5 shadow-sticker sm:hover:-rotate-1 whitespace-nowrap"
-              >
-                <Plus className="w-4 h-4 sm:w-5 sm:h-5 stroke-[3]" /> Post a Task
-              </Link>
-              <Link
-                href="/explore"
-                className="kb-btn bg-surface text-ink text-sm sm:text-base md:text-lg px-4 sm:px-6 py-3 sm:py-3.5 shadow-sticker sm:hover:rotate-1 whitespace-nowrap"
-              >
-                Explore Drops <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5" />
-              </Link>
-              <Link
-                href="/surprise"
-                data-sfx="whoosh"
-                className="kb-btn kb-btn-shine bg-acid text-[#0f0f0f] text-sm sm:text-base md:text-lg px-4 sm:px-5 py-3 sm:py-3.5 shadow-sticker sm:-rotate-1 sm:hover:rotate-2 whitespace-nowrap"
-              >
-                <Sparkles className="w-4 h-4 sm:w-5 sm:h-5" /> Surprise Me
-              </Link>
+              <MagneticWrap>
+                <Link
+                  href="/tasks/new"
+                  className="kb-btn kb-btn-shine bg-coral text-white text-sm sm:text-base md:text-lg px-4 sm:px-6 py-3 sm:py-3.5 shadow-sticker sm:hover:-rotate-1 whitespace-nowrap"
+                >
+                  <Plus className="w-4 h-4 sm:w-5 sm:h-5 stroke-[3]" /> Post a Task
+                </Link>
+              </MagneticWrap>
+              <MagneticWrap>
+                <Link
+                  href="/dive"
+                  data-sfx="whoosh"
+                  className="kb-btn kb-btn-shine bg-violet text-white text-sm sm:text-base md:text-lg px-4 sm:px-5 py-3 sm:py-3.5 shadow-sticker sm:hover:rotate-1 whitespace-nowrap"
+                >
+                  🦑 Play Daily Dive
+                </Link>
+              </MagneticWrap>
+              <MagneticWrap>
+                <Link
+                  href="/surprise"
+                  data-sfx="whoosh"
+                  className="kb-btn kb-btn-shine bg-acid text-[#0f0f0f] text-sm sm:text-base md:text-lg px-4 sm:px-5 py-3 sm:py-3.5 shadow-sticker sm:-rotate-1 sm:hover:rotate-2 whitespace-nowrap"
+                >
+                  <Sparkles className="w-4 h-4 sm:w-5 sm:h-5" /> Surprise Me
+                </Link>
+              </MagneticWrap>
               <HandArrow className="hidden xl:block w-20 h-10 text-ink -ml-1 -mt-8 -rotate-12" />
             </div>
 
@@ -160,40 +171,42 @@ export default async function HomePage() {
             <div className="space-y-4 relative">
               {heroCards.length > 0 ? (
                 heroCards.map((t, i) => (
-                  <Link
+                  <HoloTiltCard
                     key={t.id}
-                    href={`/tasks/${t.id}`}
-                    className={`block kb-card kb-card-hover p-4 sm:p-5 relative bg-surface ${
-                      i === 0 ? 'sm:-rotate-2 z-10' : 'sm:rotate-2 sm:ml-4 md:ml-8'
-                    }`}
+                    className={i === 0 ? 'sm:-rotate-2 z-10' : 'sm:rotate-2 sm:ml-4 md:ml-8'}
                   >
-                    <span
-                      className={`kb-tape -top-2 ${i === 0 ? 'left-6 sm:left-8 -rotate-3' : 'right-6 sm:right-8 rotate-3'}`}
-                      aria-hidden="true"
-                    />
-                    <div className="flex flex-wrap items-center justify-between gap-2 mb-2 pr-10 sm:pr-0">
+                    <Link
+                      href={`/tasks/${t.id}`}
+                      className="block kb-card kb-card-hover p-4 sm:p-5 relative bg-surface"
+                    >
                       <span
-                        className="kb-pill"
-                        style={{
-                          backgroundColor: t.category.color,
-                          color: getContrastTextColor(t.category.color),
-                        }}
-                      >
-                        {t.category.name}
-                      </span>
-                      <span className="font-mono font-black text-xs px-2 py-0.5 rounded bg-[#0f0f0f] text-acid border border-border shrink-0">
-                        {t.taskType === 'paid'
-                          ? formatMoney(t.rewardAmountMinor, t.currency)
-                          : 'FREE'}
-                      </span>
-                    </div>
-                    <p className="font-display font-black text-base sm:text-lg leading-snug mb-1">
-                      {t.title}
-                    </p>
-                    <p className="text-xs font-mono text-muted truncate">
-                      by @{t.creator.username} · {t.applicationsCount} already jumped in
-                    </p>
-                  </Link>
+                        className={`kb-tape -top-2 ${i === 0 ? 'left-6 sm:left-8 -rotate-3' : 'right-6 sm:right-8 rotate-3'}`}
+                        aria-hidden="true"
+                      />
+                      <div className="flex flex-wrap items-center justify-between gap-2 mb-2 pr-10 sm:pr-0">
+                        <span
+                          className="kb-pill"
+                          style={{
+                            backgroundColor: t.category.color,
+                            color: getContrastTextColor(t.category.color),
+                          }}
+                        >
+                          {t.category.name}
+                        </span>
+                        <span className="font-mono font-black text-xs px-2 py-0.5 rounded bg-[#0f0f0f] text-acid border border-border shrink-0">
+                          {t.taskType === 'paid'
+                            ? formatMoney(t.rewardAmountMinor, t.currency)
+                            : 'FREE'}
+                        </span>
+                      </div>
+                      <p className="font-display font-black text-base sm:text-lg leading-snug mb-1">
+                        {t.title}
+                      </p>
+                      <p className="text-xs font-mono text-muted truncate">
+                        by @{t.creator.username} · {t.applicationsCount} already jumped in
+                      </p>
+                    </Link>
+                  </HoloTiltCard>
                 ))
               ) : (
                 <div className="kb-card p-6 bg-acid text-[#0f0f0f] sm:-rotate-2">
@@ -228,6 +241,48 @@ export default async function HomePage() {
       {/* QUEST STAMP CARD (Zeigarnik progress hook) */}
       <section className="max-w-7xl mx-auto px-4 mt-12">
         <QuestStampCard />
+      </section>
+
+      {/* DAILY AJEEB DIVE SPOTLIGHT (Krillion-inspired rarity game) */}
+      <section className="max-w-7xl mx-auto px-4 mt-12">
+        <HoloTiltCard>
+          <div className="kb-card p-6 md:p-8 bg-gradient-to-br from-[#0B1026] via-[#24135F] to-[#0E0E12] text-[#faf6eb] border-border relative overflow-hidden">
+            <div className="absolute -right-12 -bottom-12 w-56 h-56 rounded-full bg-sky/20 blur-3xl pointer-events-none" />
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center relative">
+              <div className="lg:col-span-8">
+                <div className="flex flex-wrap items-center gap-2 mb-3">
+                  <span className="kb-pill bg-acid text-[#0f0f0f] border-[#0f0f0f]">
+                    🦑 NEW · DAILY DIVE #{getDailyIssueNumber()}
+                  </span>
+                  <span className="kb-pill bg-coral text-white border-[#0f0f0f]">
+                    💣 CHAOS BOMB PARTY MODE
+                  </span>
+                </div>
+                <h2 className="font-display font-black text-3xl md:text-4xl tracking-tight mb-2">
+                  How weird is your brain? Plunge to <span className="text-acid">One in an Ajeeb</span>.
+                </h2>
+                <p className="text-sm md:text-base text-[#faf6eb]/85 max-w-2xl">
+                  5 global prompts every day. Type the <strong>rarest</strong> valid answer you can think of — basic answers stay at the surface, obscure deep cuts sink past 5,000m. Unlock Chaos Buddies &amp; share spoiler-free scorecards.
+                </p>
+              </div>
+              <div className="lg:col-span-4 flex flex-col sm:flex-row lg:flex-col gap-2.5">
+                <Link
+                  href="/dive"
+                  data-sfx="whoosh"
+                  className="kb-btn kb-btn-shine bg-acid text-[#0f0f0f] border-[#0f0f0f] text-base py-3.5 w-full"
+                >
+                  Play Today&apos;s Dive →
+                </Link>
+                <Link
+                  href="/sponsor"
+                  className="kb-btn bg-white/10 text-white border-white/30 text-xs py-2.5 w-full hover:bg-white/20"
+                >
+                  Unlock Themed Packs &amp; Ajeeb+ Pass
+                </Link>
+              </div>
+            </div>
+          </div>
+        </HoloTiltCard>
       </section>
 
       {/* SURPRISE ME INTERACTIVE CRATE */}

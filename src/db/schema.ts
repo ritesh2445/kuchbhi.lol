@@ -372,6 +372,51 @@ export const SCHEMA_STATEMENTS: string[] = [
     updated_by TEXT REFERENCES users(id) ON DELETE SET NULL,
     updated_at TEXT NOT NULL
   );`,
+
+  `CREATE TABLE IF NOT EXISTS dive_submissions (
+    id TEXT PRIMARY KEY,
+    day_key TEXT NOT NULL,
+    prompt_id TEXT NOT NULL,
+    user_id TEXT REFERENCES users(id) ON DELETE SET NULL,
+    guest_key TEXT,
+    raw_answer TEXT NOT NULL,
+    normalized_answer TEXT NOT NULL,
+    depth_meters INTEGER NOT NULL DEFAULT 0,
+    rarity_tier TEXT NOT NULL DEFAULT 'surface',
+    pack_id TEXT NOT NULL DEFAULT 'daily',
+    created_at TEXT NOT NULL
+  );`,
+  `CREATE INDEX IF NOT EXISTS idx_dive_day_prompt ON dive_submissions(day_key, prompt_id, normalized_answer);`,
+  `CREATE INDEX IF NOT EXISTS idx_dive_user ON dive_submissions(user_id, created_at DESC);`,
+
+  `CREATE TABLE IF NOT EXISTS dive_profiles (
+    user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    current_streak INTEGER NOT NULL DEFAULT 0,
+    best_streak INTEGER NOT NULL DEFAULT 0,
+    total_depth_meters INTEGER NOT NULL DEFAULT 0,
+    games_played INTEGER NOT NULL DEFAULT 0,
+    last_played_day TEXT,
+    streak_freezes INTEGER NOT NULL DEFAULT 0,
+    unlocked_buddies_json TEXT NOT NULL DEFAULT '["baby_chai"]',
+    equipped_buddy TEXT NOT NULL DEFAULT 'baby_chai',
+    updated_at TEXT NOT NULL
+  );`,
+
+  `CREATE TABLE IF NOT EXISTS store_purchases (
+    id TEXT PRIMARY KEY,
+    user_id TEXT REFERENCES users(id) ON DELETE SET NULL,
+    guest_key TEXT,
+    sku TEXT NOT NULL,
+    target_task_id TEXT REFERENCES tasks(id) ON DELETE SET NULL,
+    amount_minor INTEGER NOT NULL CHECK (amount_minor >= 0),
+    currency TEXT NOT NULL DEFAULT 'INR',
+    provider TEXT NOT NULL DEFAULT 'mock',
+    status TEXT NOT NULL DEFAULT 'paid' CHECK (status IN ('pending','paid','refunded','cancelled')),
+    metadata_json TEXT NOT NULL DEFAULT '{}',
+    expires_at TEXT,
+    created_at TEXT NOT NULL
+  );`,
+  `CREATE INDEX IF NOT EXISTS idx_store_user_sku ON store_purchases(user_id, sku, status);`,
 ];
 
 export const DEFAULT_CATEGORIES = [

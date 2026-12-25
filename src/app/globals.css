@@ -164,6 +164,30 @@ body > * {
   border-radius: 99px;
 }
 
+/* Chromatic kinetic glitch stamp on hover */
+.kb-glitch-stamp::before,
+.kb-glitch-stamp::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  padding: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+.kb-glitch-stamp:hover::before {
+  opacity: 0.75;
+  color: #00d4ff;
+  transform: translate(-3px, -2px);
+  z-index: -1;
+}
+.kb-glitch-stamp:hover::after {
+  opacity: 0.75;
+  color: #ff2e93;
+  transform: translate(3px, 2px);
+  z-index: -1;
+}
+
 .dark .kb-input:focus {
   border-color: #c8ff00;
 }
