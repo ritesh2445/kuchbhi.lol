@@ -1,0 +1,7 @@
+.git
+.env.local
+.env
+data/
+coverage/
+tests/
+*.log

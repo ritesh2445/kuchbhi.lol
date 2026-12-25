@@ -1,0 +1,149 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-paper: #f6f0e2;
+  --bg-surface: #fffdf7;
+  --bg-surface-2: #ebe3d0;
+  --fg-ink: #0f0f0f;
+  --fg-muted: #555046;
+  --border-ink: #0f0f0f;
+  --shadow-ink: #0f0f0f;
+  --grid-dot: rgba(15, 15, 15, 0.11);
+  --tape-bg: rgba(255, 232, 138, 0.78);
+}
+
+.dark {
+  --bg-paper: #0b0b0d;
+  --bg-surface: #141418;
+  --bg-surface-2: #1f1f26;
+  --fg-ink: #faf6eb;
+  --fg-muted: #a49f94;
+  --border-ink: #faf6eb;
+  --shadow-ink: #c8ff00;
+  --grid-dot: rgba(250, 246, 235, 0.08);
+  --tape-bg: rgba(200, 255, 0, 0.25);
+}
+
+html,
+body {
+  background-color: var(--bg-paper);
+  color: var(--fg-ink);
+  min-height: 100%;
+  overflow-x: hidden;
+}
+
+body {
+  background-image:
+    radial-gradient(var(--grid-dot) 1.15px, transparent 1.15px),
+    radial-gradient(circle at 12% 18%, rgba(255, 77, 31, 0.08), transparent 34%),
+    radial-gradient(circle at 88% 12%, rgba(200, 255, 0, 0.14), transparent 30%),
+    radial-gradient(circle at 75% 82%, rgba(139, 92, 246, 0.09), transparent 36%);
+  background-size: 20px 20px, 100% 100%, 100% 100%, 100% 100%;
+}
+
+/* Subtle tactile paper grain overlay (zero perf cost SVG noise) */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.dark body::before {
+  opacity: 0.055;
+}
+
+@layer components {
+  .kb-card {
+    @apply bg-surface border-[2.5px] border-border rounded-xl shadow-sticker transition-all duration-150;
+  }
+
+  .kb-card-hover {
+    @apply hover:-translate-x-1 hover:-translate-y-1 hover:shadow-sticker-lg hover:rotate-0;
+  }
+
+  .kb-btn {
+    @apply inline-flex items-center justify-center gap-2 font-display font-extrabold border-[2.5px] border-border rounded-xl px-4 py-2.5 shadow-sticker-sm transition-all duration-100 active:translate-x-[3px] active:translate-y-[3px] active:shadow-none disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer select-none tracking-tight;
+  }
+
+  .kb-input {
+    @apply w-full bg-surface text-ink border-[2.5px] border-border rounded-xl px-3.5 py-2.5 text-sm placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-acid transition-colors;
+  }
+
+  .kb-label {
+    @apply block font-display font-extrabold text-sm mb-1.5 text-ink tracking-tight;
+  }
+
+  .kb-pill {
+    @apply inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border-2 border-border text-[11px] font-mono font-bold uppercase tracking-wider;
+  }
+
+  /* Masking tape strip pinned on top of cards */
+  .kb-tape {
+    position: absolute;
+    height: 18px;
+    width: 72px;
+    background: var(--tape-bg);
+    border-left: 1.5px dashed rgba(15, 15, 15, 0.25);
+    border-right: 1.5px dashed rgba(15, 15, 15, 0.25);
+    box-shadow: 0 2px 3px rgba(0, 0, 0, 0.12);
+    pointer-events: none;
+  }
+
+  .kb-halftone {
+    background-image: radial-gradient(currentColor 1.2px, transparent 1.2px);
+    background-size: 8px 8px;
+  }
+
+  .kb-hazard-stripe {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      #c8ff00,
+      #c8ff00 14px,
+      #0f0f0f 14px,
+      #0f0f0f 28px
+    );
+  }
+
+  .kb-starburst {
+    clip-path: polygon(
+      50% 0%, 61% 14%, 79% 7%, 78% 26%, 96% 29%, 86% 45%,
+      99% 58%, 83% 66%, 89% 85%, 70% 82%, 66% 100%, 51% 88%,
+      35% 100%, 30% 82%, 12% 86%, 18% 67%, 1% 59%, 15% 46%,
+      5% 30%, 22% 26%, 22% 8%, 40% 15%
+    );
+  }
+}
+
+.kb-marker-strike {
+  position: relative;
+  display: inline-block;
+}
+.kb-marker-strike::after {
+  content: '';
+  position: absolute;
+  left: -4%;
+  right: -4%;
+  top: 52%;
+  height: 0.16em;
+  background: #ff4d1f;
+  transform: rotate(-2.5deg);
+  border-radius: 99px;
+}
+
+.dark .kb-input:focus {
+  border-color: #c8ff00;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee,
+  .animate-float,
+  .animate-wiggle {
+    animation: none !important;
+  }
+}

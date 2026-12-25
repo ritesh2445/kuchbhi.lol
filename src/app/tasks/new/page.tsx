@@ -1,0 +1,413 @@
+'use client';
+
+import React, { Suspense, useEffect, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import Link from 'next/link';
+import { Upload, Plus, ShieldCheck, Clock, X } from 'lucide-react';
+import { useAuth } from '@/components/AuthProvider';
+import { useToast } from '@/components/ToastProvider';
+
+interface CategoryItem {
+  id: string;
+  slug: string;
+  name: string;
+  isSensitiveOptIn: boolean;
+}
+
+interface UploadedMedia {
+  storageKey: string;
+  publicUrl: string;
+  mimeType: string;
+  sizeBytes: number;
+}
+
+function CreateTaskForm() {
+  const router = useRouter();
+  const sp = useSearchParams();
+  const { user, loading: authLoading } = useAuth();
+  const { toast } = useToast();
+
+  const [categories, setCategories] = useState<CategoryItem[]>([]);
+  const [title, setTitle] = useState(sp.get('title') || '');
+  const [description, setDescription] = useState(sp.get('description') || '');
+  const [completionRequirements, setCompletionRequirements] = useState('');
+  const [categoryId, setCategoryId] = useState('');
+  const [taskType, setTaskType] = useState<'paid' | 'free'>('paid');
+  const [rewardAmountMajor, setRewardAmountMajor] = useState('500');
+  const [currency, setCurrency] = useState<'INR' | 'USD' | 'EUR' | 'GBP'>('INR');
+  const [locationMode, setLocationMode] = useState<'remote' | 'in_person' | 'hybrid'>('remote');
+  const [city, setCity] = useState('');
+  const [region, setRegion] = useState('');
+  const [visibility, setVisibility] = useState<'public' | 'restricted'>('public');
+  const [consentRequired, setConsentRequired] = useState(false);
+  const [media, setMedia] = useState<UploadedMedia[]>([]);
+  const [uploading, setUploading] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    fetch('/api/categories')
+      .then((r) => r.json())
+      .then((j) => {
+        if (j.ok) {
+          setCategories(j.data.categories);
+          if (j.data.categories[0] && !categoryId) setCategoryId(j.data.categories[0].id);
+        }
+      });
+  }, [categoryId]);
+
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (media.length >= 4) {
+      toast('Max 4 images per task.', 'error');
+      return;
+    }
+    setUploading(true);
+    try {
+      const signRes = await fetch('/api/uploads/sign', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ scope: 'tasks', mimeType: file.type, sizeBytes: file.size }),
+      });
+      const signJson = await signRes.json();
+      if (!signJson.ok) {
+        toast(signJson.error?.message || 'Upload failed.', 'error');
+        return;
+      }
+      const putRes = await fetch(signJson.data.uploadUrl, {
+        method: 'PUT',
+        headers: { 'Content-Type': file.type },
+        body: file,
+      });
+      if (!putRes.ok) {
+        toast('Could not store image. Check size (<5MB) and type.', 'error');
+        return;
+      }
+      setMedia((prev) => [
+        ...prev,
+        {
+          storageKey: signJson.data.storageKey,
+          publicUrl: signJson.data.publicUrl,
+          mimeType: file.type,
+          sizeBytes: file.size,
+        },
+      ]);
+      toast('Image pinned!', 'success');
+    } finally {
+      setUploading(false);
+      e.target.value = '';
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    setSubmitting(true);
+    try {
+      const res = await fetch('/api/tasks', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title,
+          description,
+          completionRequirements,
+          categoryId,
+          taskType,
+          rewardAmountMajor: taskType === 'paid' ? Number(rewardAmountMajor) : 0,
+          currency,
+          locationMode,
+          city,
+          region,
+          country: 'IN',
+          visibility,
+          consentRequired,
+          status: 'active',
+          media,
+        }),
+      });
+      const json = await res.json();
+      if (!json.ok) {
+        setError(json.error?.message || 'Please check the form fields.');
+        return;
+      }
+      try {
+        const prev = JSON.parse(localStorage.getItem('kb_quest_stamps') || '{}');
+        localStorage.setItem('kb_quest_stamps', JSON.stringify({ ...prev, create: true }));
+        window.dispatchEvent(new Event('kb:stamp'));
+      } catch {
+        // ignore
+      }
+      toast('Drop is live for 7 days! 🎉', 'success');
+      router.push(`/tasks/${json.data.id}`);
+    } catch {
+      setError('Network error while publishing task.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  if (!authLoading && !user) {
+    return (
+      <div className="max-w-lg mx-auto px-4 py-16 text-center">
+        <div className="kb-card p-8 bg-surface">
+          <h1 className="font-display font-black text-3xl mb-3">Sign in to pin a task</h1>
+          <p className="text-sm text-muted mb-6">
+            You need an 18+ KuchBhi account so applicants can apply, chat, and get paid safely.
+          </p>
+          <div className="flex justify-center gap-3">
+            <Link href="/auth/login?next=/tasks/new" className="kb-btn bg-surface">
+              Log in
+            </Link>
+            <Link href="/auth/register" className="kb-btn bg-acid text-[#0f0f0f]">
+              Create Account
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const selectedCat = categories.find((c) => c.id === categoryId);
+
+  return (
+    <div className="max-w-3xl mx-auto px-4 py-10 md:py-14">
+      <div className="mb-8">
+        <span className="kb-pill bg-coral text-white mb-2 -rotate-1">
+          <Clock className="w-3.5 h-3.5" /> Lives Publicly for 7 Days
+        </span>
+        <h1 className="font-display font-black text-4xl md:text-5xl tracking-tight">
+          Post a KuchBhi Task
+        </h1>
+        <p className="text-sm text-muted mt-1">
+          Weird side quests, real paid gigs, creative dares, café hops. Keep it legal, safe, and consensual.
+        </p>
+      </div>
+
+      <form onSubmit={handleSubmit} className="kb-card p-6 md:p-8 bg-surface space-y-6">
+        {error && (
+          <div className="p-3.5 rounded-xl bg-coral text-white border-2 border-border text-sm font-bold">
+            {error}
+          </div>
+        )}
+
+        <div>
+          <label className="kb-label" htmlFor="title">Task Title *</label>
+          <input
+            id="title"
+            className="kb-input"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            required
+            minLength={5}
+            maxLength={100}
+            placeholder="e.g. Brutally roast my portfolio in 2 minutes"
+          />
+        </div>
+
+        <div>
+          <label className="kb-label" htmlFor="desc">Description *</label>
+          <textarea
+            id="desc"
+            className="kb-input min-h-[120px]"
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            required
+            minLength={20}
+            maxLength={3000}
+            placeholder="Explain the mission, vibe, and what makes it fun or worth doing."
+          />
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label className="kb-label" htmlFor="category">Category *</label>
+            <select
+              id="category"
+              className="kb-input"
+              value={categoryId}
+              onChange={(e) => setCategoryId(e.target.value)}
+            >
+              {categories.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name} {c.isSensitiveOptIn ? '(18+ Opt-in)' : ''}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label className="kb-label" htmlFor="locationMode">Where?</label>
+            <select
+              id="locationMode"
+              className="kb-input"
+              value={locationMode}
+              onChange={(e) => setLocationMode(e.target.value as 'remote' | 'in_person' | 'hybrid')}
+            >
+              <option value="remote">Remote / Online</option>
+              <option value="in_person">In-Person Meetup</option>
+              <option value="hybrid">Hybrid</option>
+            </select>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label className="kb-label" htmlFor="city">City</label>
+            <input
+              id="city"
+              className="kb-input"
+              value={city}
+              onChange={(e) => setCity(e.target.value)}
+              placeholder="e.g. Bengaluru, Mumbai, Pune"
+            />
+          </div>
+          <div>
+            <label className="kb-label" htmlFor="visibility">Visibility</label>
+            <select
+              id="visibility"
+              className="kb-input"
+              value={visibility}
+              onChange={(e) => setVisibility(e.target.value as 'public' | 'restricted')}
+            >
+              <option value="public">Public (discoverable for 7 days)</option>
+              <option value="restricted">Restricted (link only)</option>
+            </select>
+          </div>
+        </div>
+
+        {/* Paid vs Free toggle */}
+        <div>
+          <span className="kb-label">Reward Type</span>
+          <div className="grid grid-cols-2 gap-3 mb-3">
+            <button
+              type="button"
+              onClick={() => setTaskType('paid')}
+              className={`kb-btn text-sm ${taskType === 'paid' ? 'bg-acid text-[#0f0f0f]' : 'bg-paper'}`}
+            >
+              Paid Task (Offer Money)
+            </button>
+            <button
+              type="button"
+              onClick={() => setTaskType('free')}
+              className={`kb-btn text-sm ${taskType === 'free' ? 'bg-sky text-[#0f0f0f]' : 'bg-paper'}`}
+            >
+              Free Challenge / Hangout
+            </button>
+          </div>
+
+          {taskType === 'paid' && (
+            <div className="grid grid-cols-3 gap-3">
+              <div className="col-span-2">
+                <input
+                  type="number"
+                  min={50}
+                  max={500000}
+                  value={rewardAmountMajor}
+                  onChange={(e) => setRewardAmountMajor(e.target.value)}
+                  className="kb-input font-mono font-bold"
+                  placeholder="Amount"
+                  required
+                />
+              </div>
+              <select
+                value={currency}
+                onChange={(e) => setCurrency(e.target.value as 'INR' | 'USD' | 'EUR' | 'GBP')}
+                className="kb-input font-mono font-bold"
+              >
+                <option value="INR">INR (₹)</option>
+                <option value="USD">USD ($)</option>
+                <option value="EUR">EUR (€)</option>
+                <option value="GBP">GBP (£)</option>
+              </select>
+            </div>
+          )}
+          {taskType === 'paid' && (
+            <p className="text-xs font-mono text-muted mt-1.5">
+              Sandbox mode tracks payments via verified webhooks (no escrow claims). Configurable platform commission applies.
+            </p>
+          )}
+        </div>
+
+        <div>
+          <label className="kb-label" htmlFor="req">Completion Requirements</label>
+          <textarea
+            id="req"
+            className="kb-input min-h-[80px]"
+            value={completionRequirements}
+            onChange={(e) => setCompletionRequirements(e.target.value)}
+            placeholder="How will you verify the quest is done? (e.g. screenshot, video link, meetup selfie)"
+          />
+        </div>
+
+        {/* Image upload */}
+        <div>
+          <span className="kb-label">Images (optional, max 4 · JPEG/PNG/WebP/GIF, ≤5MB)</span>
+          <div className="flex flex-wrap items-center gap-3">
+            {media.map((m) => (
+              <div key={m.storageKey} className="relative w-20 h-20 rounded-xl border-2 border-border overflow-hidden">
+                <img src={m.publicUrl} alt="Upload preview" className="w-full h-full object-cover" />
+                <button
+                  type="button"
+                  onClick={() => setMedia((prev) => prev.filter((x) => x.storageKey !== m.storageKey))}
+                  aria-label="Remove image"
+                  className="absolute top-1 right-1 w-5 h-5 rounded-full bg-ink text-white flex items-center justify-center"
+                >
+                  <X className="w-3 h-3" />
+                </button>
+              </div>
+            ))}
+            {media.length < 4 && (
+              <label className="kb-btn bg-paper text-xs cursor-pointer">
+                <Upload className="w-4 h-4" />
+                {uploading ? 'Uploading...' : 'Add Image'}
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/gif"
+                  onChange={handleFileUpload}
+                  className="hidden"
+                  disabled={uploading}
+                />
+              </label>
+            )}
+          </div>
+        </div>
+
+        {/* Consent checkbox */}
+        <label className="flex items-start gap-2.5 p-3.5 rounded-xl border-2 border-border bg-paper text-xs cursor-pointer">
+          <input
+            type="checkbox"
+            checked={consentRequired || Boolean(selectedCat?.isSensitiveOptIn)}
+            onChange={(e) => setConsentRequired(e.target.checked)}
+            disabled={Boolean(selectedCat?.isSensitiveOptIn)}
+            className="mt-0.5 w-4 h-4 accent-berry"
+          />
+          <span>
+            <strong className="inline-flex items-center gap-1">
+              <ShieldCheck className="w-3.5 h-3.5 text-berry" /> Explicit mutual consent required
+            </strong>{' '}
+            — Check this for in-person social meetups or dating-adjacent drops. Both parties must agree before meeting.
+          </span>
+        </label>
+
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+          <span className="text-xs font-mono text-muted">
+            Auto-expires from public discovery in 7 days.
+          </span>
+          <button type="submit" disabled={submitting} className="kb-btn bg-coral text-white text-base px-6 py-3">
+            <Plus className="w-5 h-5 stroke-[3]" />
+            {submitting ? 'Pinning Drop...' : 'Publish 7-Day Drop'}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}
+
+export default function NewTaskPage() {
+  return (
+    <Suspense fallback={<div className="max-w-3xl mx-auto px-4 py-12 font-mono text-sm">Loading form...</div>}>
+      <CreateTaskForm />
+    </Suspense>
+  );
+}
