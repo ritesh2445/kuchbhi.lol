@@ -3,7 +3,8 @@ import { z } from 'zod';
 import { getDb } from '@/db/client';
 import { ensureMigrated } from '@/db/schema';
 import { getCurrentUser } from '@/lib/auth';
-import { getStoreProduct, STORE_PRODUCTS } from '@/lib/store';
+import { getProductAmountMinor, getStoreProduct, STORE_PRODUCTS } from '@/lib/store';
+import type { SupportedCurrency } from '@/lib/geo';
 import { getActivePaymentProviderName } from '@/lib/payments';
 import { ApiError, assertCsrf, getClientIp, jsonError, jsonOk } from '@/lib/http';
 import { enforceRateLimit, RATE_LIMITS } from '@/lib/rate-limit';
@@ -12,6 +13,7 @@ import { logAudit } from '@/lib/audit';
 
 const checkoutSchema = z.object({
   sku: z.string().min(1),
+  currency: z.enum(['INR', 'USD', 'EUR', 'GBP']).optional().default('USD'),
   taskId: z.string().optional().nullable(),
   guestKey: z.string().max(80).optional(),
 });
@@ -71,6 +73,8 @@ export async function POST(req: NextRequest) {
     // In sandbox mock mode, grant entitlement immediately so users can test every monetization flow end-to-end.
     // When live Razorpay/Stripe is configured, mark pending until webhook confirmation.
     const status = provider === 'mock' ? 'paid' : 'pending';
+    const currency: SupportedCurrency = data.currency;
+    const amountMinor = getProductAmountMinor(product, currency);
 
     await db.execute({
       sql: `INSERT INTO store_purchases
@@ -82,8 +86,8 @@ export async function POST(req: NextRequest) {
         data.guestKey ?? null,
         product.sku,
         data.taskId ?? null,
-        product.priceMinor,
-        product.currency,
+        amountMinor,
+        currency,
         provider,
         status,
         JSON.stringify({ name: product.name, billing: product.billing }),

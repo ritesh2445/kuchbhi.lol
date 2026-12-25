@@ -6,6 +6,8 @@ import { Send, Sparkles, Flame } from 'lucide-react';
 import { formatRelativeTime, getContrastTextColor } from '@/lib/format';
 import { useSound } from './SoundProvider';
 import { useToast } from './ToastProvider';
+import { useCurrency } from './CurrencyProvider';
+import { GOLDEN_PIN_PRICES } from '@/lib/store';
 
 interface ThoughtItem {
   id: string;
@@ -13,6 +15,7 @@ interface ThoughtItem {
   body: string;
   moodTag: string;
   color: string;
+  isGoldenVip?: boolean;
   fire: number;
   skull: number;
   squid: number;
@@ -31,6 +34,8 @@ const MOOD_TAGS = [
 export function WallOfThoughts() {
   const { play } = useSound();
   const { toast } = useToast();
+  const { currency, formatPrice } = useCurrency();
+  const vipPriceLabel = formatPrice(GOLDEN_PIN_PRICES);
   const [thoughts, setThoughts] = useState<ThoughtItem[]>([]);
   const [hasMore, setHasMore] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -38,6 +43,7 @@ export function WallOfThoughts() {
   const [handle, setHandle] = useState('');
   const [moodTag, setMoodTag] = useState<(typeof MOOD_TAGS)[number]>('Shower Thought');
   const [color, setColor] = useState<(typeof COLORS)[number]>('#C8FF00');
+  const [goldenVip, setGoldenVip] = useState(false);
   const [posting, setPosting] = useState(false);
 
   const load = useCallback(async (offset = 0, append = false) => {
@@ -70,6 +76,8 @@ export function WallOfThoughts() {
           body: body.trim(),
           moodTag,
           color,
+          goldenVip,
+          currency,
         }),
       });
       const json = await res.json();
@@ -77,10 +85,14 @@ export function WallOfThoughts() {
         toast(json.error?.message || 'Could not slap note on wall.', 'error');
         return;
       }
-      play('stamp');
+      play(goldenVip ? 'reveal' : 'stamp');
       setThoughts((prev) => [json.data as ThoughtItem, ...prev]);
       setBody('');
-      toast('Slapped onto the Ajeeb Wall! 🦑', 'success');
+      setGoldenVip(false);
+      toast(
+        goldenVip ? `👑 Pinned as Golden VIP Sticker (${vipPriceLabel} Sandbox)!` : 'Slapped onto the Ajeeb Wall! 🦑',
+        'success'
+      );
     } finally {
       setPosting(false);
     }
@@ -171,14 +183,31 @@ export function WallOfThoughts() {
             </div>
           </div>
 
-          <button
-            type="submit"
-            disabled={posting || !body.trim()}
-            className="kb-btn kb-btn-shine bg-coral text-white text-sm px-5 py-2.5"
-          >
-            <Send className="w-4 h-4" />
-            {posting ? 'Slapping...' : 'Slap Sticker on Wall'}
-          </button>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <label className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border-2 border-border bg-mango/30 cursor-pointer text-xs font-mono font-black">
+              <input
+                type="checkbox"
+                checked={goldenVip}
+                onChange={(e) => {
+                  setGoldenVip(e.target.checked);
+                  if (e.target.checked) play('coin');
+                }}
+                className="w-4 h-4 accent-coral"
+              />
+              👑 Pin Golden VIP ({vipPriceLabel})
+            </label>
+
+            <button
+              type="submit"
+              disabled={posting || !body.trim()}
+              className={`kb-btn kb-btn-shine text-sm px-5 py-2.5 ${
+                goldenVip ? 'bg-mango text-[#0f0f0f]' : 'bg-coral text-white'
+              }`}
+            >
+              <Send className="w-4 h-4" />
+              {posting ? 'Slapping...' : goldenVip ? `Pin VIP · ${vipPriceLabel}` : 'Slap Sticker Free'}
+            </button>
+          </div>
         </div>
       </form>
 
@@ -201,8 +230,13 @@ export function WallOfThoughts() {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.15 }}
                   transition={{ duration: 0.25, delay: Math.min(idx * 0.03, 0.2) }}
-                  style={{ backgroundColor: t.color, color: fg }}
+                  style={{
+                    backgroundColor: t.isGoldenVip ? '#FFB800' : t.color,
+                    color: t.isGoldenVip ? '#0F0F0F' : fg,
+                  }}
                   className={`kb-card kb-card-hover p-5 flex flex-col justify-between relative ${
+                    t.isGoldenVip ? 'ring-4 ring-acid shadow-sticker-lg' : ''
+                  } ${
                     idx % 3 === 0 ? 'sm:-rotate-1' : idx % 3 === 1 ? 'sm:rotate-1' : 'sm:-rotate-[0.5deg]'
                   }`}
                 >
@@ -214,7 +248,7 @@ export function WallOfThoughts() {
                   <div>
                     <div className="flex items-center justify-between gap-2 mb-3">
                       <span className="kb-pill bg-[#0f0f0f] text-acid border-[#0f0f0f] text-[10px]">
-                        {t.moodTag}
+                        {t.isGoldenVip ? '👑 PINNED VIP' : t.moodTag}
                       </span>
                       <span className="font-mono text-[10px] opacity-80">
                         {formatRelativeTime(t.createdAt)}

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { Bricolage_Grotesque, Inter, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 import { ThemeProvider } from '@/components/ThemeProvider';
+import { CurrencyProvider } from '@/components/CurrencyProvider';
 import { SoundProvider } from '@/components/SoundProvider';
 import { ToastProvider } from '@/components/ToastProvider';
 import { AuthProvider } from '@/components/AuthProvider';
@@ -131,16 +132,18 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="font-sans antialiased bg-paper text-ink min-h-screen flex flex-col">
         <ThemeProvider>
-          <SoundProvider>
-            <AuthProvider>
-              <ToastProvider>
-                <Navbar />
-                <main className="flex-1 overflow-x-clip">{children}</main>
-                <Footer />
-                <ChaosEngine />
-              </ToastProvider>
-            </AuthProvider>
-          </SoundProvider>
+          <CurrencyProvider>
+            <SoundProvider>
+              <AuthProvider>
+                <ToastProvider>
+                  <Navbar />
+                  <main className="flex-1 overflow-x-clip">{children}</main>
+                  <Footer />
+                  <ChaosEngine />
+                </ToastProvider>
+              </AuthProvider>
+            </SoundProvider>
+          </CurrencyProvider>
         </ThemeProvider>
       </body>
     </html>

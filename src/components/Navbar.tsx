@@ -22,8 +22,10 @@ import {
   Flame,
 } from 'lucide-react';
 import { useTheme } from './ThemeProvider';
+import { useCurrency } from './CurrencyProvider';
 import { useSound } from './SoundProvider';
 import { useAuth } from './AuthProvider';
+import { CURRENCY_META, type SupportedCurrency } from '@/lib/geo';
 import { Avatar } from './ui/Primitives';
 import { cn } from '@/lib/ids';
 
@@ -37,6 +39,7 @@ const NAV_LINKS = [
 export function Navbar() {
   const pathname = usePathname();
   const { theme, toggleTheme } = useTheme();
+  const { currency, setCurrency } = useCurrency();
   const { muted, toggleMute } = useSound();
   const { user, unreadNotifications, unreadMessages, logout } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -89,6 +92,19 @@ export function Navbar() {
 
           {/* Actions */}
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <select
+              value={currency}
+              onChange={(e) => setCurrency(e.target.value as SupportedCurrency)}
+              aria-label="Select display currency"
+              title="Region pricing (auto-detected)"
+              className="h-9 px-1.5 sm:px-2 rounded-xl border-2 border-border bg-surface font-mono font-bold text-[11px] sm:text-xs cursor-pointer shrink-0"
+            >
+              {(Object.keys(CURRENCY_META) as SupportedCurrency[]).map((code) => (
+                <option key={code} value={code}>
+                  {CURRENCY_META[code].flag} {code}
+                </option>
+              ))}
+            </select>
             <button
               type="button"
               onClick={toggleMute}

@@ -4,16 +4,18 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Crown, Flame, Sparkles, Megaphone, Check, ArrowRight, Zap, ShieldCheck } from 'lucide-react';
 import { STORE_PRODUCTS, type StoreProduct } from '@/lib/store';
-import { formatMoney, getContrastTextColor } from '@/lib/format';
+import { getContrastTextColor } from '@/lib/format';
 import { HoloTiltCard } from './MotionFX';
 import { useSound } from './SoundProvider';
 import { useToast } from './ToastProvider';
+import { useCurrency } from './CurrencyProvider';
 
 const LOCAL_STATS_KEY = 'ajeeb_dive_stats_v1';
 
 export function SponsorStoreClient() {
   const { play } = useSound();
   const { toast } = useToast();
+  const { currency, formatPrice } = useCurrency();
   const [ownedSkus, setOwnedSkus] = useState<string[]>([]);
   const [buyingSku, setBuyingSku] = useState<string | null>(null);
   const [sandboxMode, setSandboxMode] = useState(true);
@@ -44,7 +46,7 @@ export function SponsorStoreClient() {
       const res = await fetch('/api/store/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ sku: product.sku }),
+        body: JSON.stringify({ sku: product.sku, currency }),
       });
       const json = await res.json();
       if (!json.ok) {
@@ -124,7 +126,7 @@ export function SponsorStoreClient() {
                       {owned ? 'UNLOCKED ✓' : product.badge}
                     </span>
                     <span className="font-mono font-black text-2xl">
-                      {formatMoney(product.priceMinor, product.currency)}
+                      {formatPrice(product.prices)}{product.billing === 'monthly' ? '/mo' : ''}
                     </span>
                   </div>
                   <h3 className="font-display font-black text-2xl mb-2">{product.name}</h3>
@@ -152,7 +154,7 @@ export function SponsorStoreClient() {
                           : 'bg-coral text-white'
                       }`}
                     >
-                      {buyingSku === product.sku ? 'Unlocking...' : `Unlock Now · ${formatMoney(product.priceMinor, product.currency)}`}
+                      {buyingSku === product.sku ? 'Unlocking...' : `Unlock Now · ${formatPrice(product.prices)}`}
                     </button>
                   )}
                 </div>
@@ -182,7 +184,7 @@ export function SponsorStoreClient() {
                     {product.badge}
                   </span>
                   <span className="font-mono font-black text-2xl">
-                    {formatMoney(product.priceMinor, product.currency)}
+                    {formatPrice(product.prices)}
                   </span>
                 </div>
                 <h3 className="font-display font-black text-xl mb-2">{product.name}</h3>
@@ -200,7 +202,7 @@ export function SponsorStoreClient() {
                   onClick={() => handleCheckout(product)}
                   className="kb-btn bg-acid text-[#0f0f0f] w-full text-sm"
                 >
-                  {buyingSku === product.sku ? 'Activating...' : `Activate Boost · ${formatMoney(product.priceMinor, product.currency)}`}
+                  {buyingSku === product.sku ? 'Activating...' : `Activate Boost · ${formatPrice(product.prices)}`}
                 </button>
               </div>
             </HoloTiltCard>
@@ -217,7 +219,10 @@ export function SponsorStoreClient() {
               <Megaphone className="w-3.5 h-3.5" /> Brands &amp; Creators
             </span>
             <h2 className="font-display font-black text-3xl md:text-4xl tracking-tight mb-3">
-              Sponsored 7-Day Challenge — <span className="text-acid">₹5,000 to ₹25,000</span>
+              Sponsored 7-Day Challenge —{' '}
+              <span className="text-acid">
+                {currency === 'INR' ? '₹5,000 to ₹25,000' : currency === 'EUR' ? '€99 to €499' : currency === 'GBP' ? '£79 to £399' : '$99 to $499'}
+              </span>
             </h2>
             <p className="text-sm md:text-base text-[#faf6eb]/85 max-w-2xl mb-5">
               Drop a branded challenge (e.g. <em>&ldquo;Best 15-sec roast of our new iced coffee wins ₹5,000&rdquo;</em>). We feature it at the top of Ajeeb.lol, slot it into Surprise Me + Daily Dive, and shout it out in our Reels &amp; Shorts lineup.

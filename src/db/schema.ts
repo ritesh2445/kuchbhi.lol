@@ -425,12 +425,28 @@ export const SCHEMA_STATEMENTS: string[] = [
     body TEXT NOT NULL,
     mood_tag TEXT NOT NULL DEFAULT 'Shower Thought',
     color TEXT NOT NULL DEFAULT '#C8FF00',
+    is_golden_vip INTEGER NOT NULL DEFAULT 0 CHECK (is_golden_vip IN (0,1)),
     reactions_fire INTEGER NOT NULL DEFAULT 0,
     reactions_skull INTEGER NOT NULL DEFAULT 0,
     reactions_squid INTEGER NOT NULL DEFAULT 0,
     created_at TEXT NOT NULL
   );`,
-  `CREATE INDEX IF NOT EXISTS idx_wall_thoughts_created ON wall_thoughts(created_at DESC);`,
+  `CREATE INDEX IF NOT EXISTS idx_wall_thoughts_created ON wall_thoughts(is_golden_vip DESC, created_at DESC);`,
+
+  `CREATE TABLE IF NOT EXISTS billboard_shoutouts (
+    id TEXT PRIMARY KEY,
+    user_id TEXT REFERENCES users(id) ON DELETE SET NULL,
+    handle TEXT NOT NULL,
+    message TEXT NOT NULL,
+    link_url TEXT,
+    amount_minor INTEGER NOT NULL DEFAULT 4900,
+    currency TEXT NOT NULL DEFAULT 'INR',
+    provider TEXT NOT NULL DEFAULT 'mock',
+    status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('pending','active','expired','removed')),
+    expires_at TEXT NOT NULL,
+    created_at TEXT NOT NULL
+  );`,
+  `CREATE INDEX IF NOT EXISTS idx_billboard_active ON billboard_shoutouts(status, expires_at DESC, created_at DESC);`,
 ];
 
 export const DEFAULT_CATEGORIES = [

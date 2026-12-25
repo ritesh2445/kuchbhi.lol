@@ -7,6 +7,7 @@ import { screenContentForSafety } from '@/lib/safety';
 import { ApiError, assertCsrf, getClientIp, jsonError, jsonOk } from '@/lib/http';
 import { enforceRateLimit, RATE_LIMITS } from '@/lib/rate-limit';
 import { newId } from '@/lib/ids';
+import { GOLDEN_PIN_PRICES } from '@/lib/store';
 
 const createThoughtSchema = z.object({
   authorHandle: z.string().trim().min(2).max(28).optional(),
@@ -15,6 +16,8 @@ const createThoughtSchema = z.object({
     .enum(['Shower Thought', 'Hot Take', '2AM Confession', 'Unhinged Idea', 'Baddie Energy'])
     .default('Shower Thought'),
   color: z.enum(['#C8FF00', '#FF4D1F', '#00D4FF', '#FF2E93', '#FFB800', '#8B5CF6']).default('#C8FF00'),
+  goldenVip: z.boolean().optional().default(false),
+  currency: z.enum(['INR', 'USD', 'EUR', 'GBP']).optional().default('USD'),
 });
 
 const reactThoughtSchema = z.object({
@@ -121,7 +124,7 @@ export async function GET(req: NextRequest) {
 
     const [rowsRes, countRes] = await Promise.all([
       db.execute({
-        sql: `SELECT * FROM wall_thoughts ORDER BY created_at DESC LIMIT ? OFFSET ?`,
+        sql: `SELECT * FROM wall_thoughts ORDER BY is_golden_vip DESC, created_at DESC LIMIT ? OFFSET ?`,
         args: [limit, offset],
       }),
       db.execute({ sql: `SELECT COUNT(*) AS cnt FROM wall_thoughts`, args: [] }),
@@ -135,6 +138,7 @@ export async function GET(req: NextRequest) {
         body: String(r.body),
         moodTag: String(r.mood_tag),
         color: String(r.color),
+        isGoldenVip: Number(r.is_golden_vip ?? 0) === 1,
         fire: Number(r.reactions_fire ?? 0),
         skull: Number(r.reactions_skull ?? 0),
         squid: Number(r.reactions_squid ?? 0),
@@ -170,11 +174,23 @@ export async function POST(req: NextRequest) {
     const id = newId('wth');
     const nowIso = new Date().toISOString();
     const db = getDb();
+    const isGoldenVip = data.goldenVip ? 1 : 0;
+
     await db.execute({
-      sql: `INSERT INTO wall_thoughts (id, user_id, author_handle, body, mood_tag, color, created_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      args: [id, user?.id ?? null, handle, data.body, data.moodTag, data.color, nowIso],
+      sql: `INSERT INTO wall_thoughts (id, user_id, author_handle, body, mood_tag, color, is_golden_vip, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      args: [id, user?.id ?? null, handle, data.body, data.moodTag, data.color, isGoldenVip, nowIso],
     });
+
+    if (isGoldenVip === 1) {
+      const currency = data.currency;
+      const amountMinor = GOLDEN_PIN_PRICES[currency] ?? GOLDEN_PIN_PRICES.USD;
+      await db.execute({
+        sql: `INSERT INTO store_purchases (id, user_id, sku, amount_minor, currency, provider, status, metadata_json, created_at)
+              VALUES (?, ?, 'golden_wall_pin', ?, ?, 'mock', 'paid', ?, ?)`,
+        args: [newId('pur'), user?.id ?? null, amountMinor, currency, JSON.stringify({ thoughtId: id, handle }), nowIso],
+      });
+    }
 
     return jsonOk(
       {
@@ -183,6 +199,7 @@ export async function POST(req: NextRequest) {
         body: data.body,
         moodTag: data.moodTag,
         color: data.color,
+        isGoldenVip: isGoldenVip === 1,
         fire: 0,
         skull: 0,
         squid: 0,

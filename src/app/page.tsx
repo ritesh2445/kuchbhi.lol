@@ -26,6 +26,7 @@ import { GooglyEyes, WeirdnessDial } from '@/components/ChaosEngine';
 import { RunawayNormalButton } from '@/components/RunawayButton';
 import { DoodleChaiUFO, DoodleMeltingSmiley, DoodlePigeonCEO, DoodleSquid } from '@/components/DoodleArt';
 import { WallOfThoughts } from '@/components/WallOfThoughts';
+import { LiveBillboard } from '@/components/LiveBillboard';
 import { getDailyIssueNumber } from '@/lib/dive';
 
 export const dynamic = 'force-dynamic';
@@ -252,8 +253,13 @@ export default async function HomePage() {
         </div>
       </div>
 
+      {/* LIVE BILLBOARD TAKEOVER (₹49 Viral Impulse Monetization) */}
+      <section className="max-w-7xl mx-auto px-4 mt-8">
+        <LiveBillboard />
+      </section>
+
       {/* WEIRDNESS DIAL (Interactive Chaos Mutator 0 -> 11) */}
-      <section className="max-w-7xl mx-auto px-4 mt-10">
+      <section className="max-w-7xl mx-auto px-4 mt-6">
         <WeirdnessDial />
       </section>
 

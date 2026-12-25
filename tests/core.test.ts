@@ -248,10 +248,16 @@ describe('Ajeeb Dive Rarity Engine & Monetization Store', () => {
     expect(getPromptsForPack('daily', '2026-12-26')).toHaveLength(5);
   });
 
-  it('exposes valid Ajeeb+ Pass, Pack, and Boost SKUs', () => {
-    expect(STORE_PRODUCTS.length).toBeGreaterThanOrEqual(6);
-    expect(getStoreProduct('ajeeb_pass_monthly')?.priceMinor).toBe(14900);
-    expect(getStoreProduct('streak_freeze_2x')?.priceMinor).toBe(2900);
+  it('enforces >= $1.00 USD / ₹99 INR revenue floor across all store SKUs for global pricing', () => {
+    expect(STORE_PRODUCTS.length).toBeGreaterThanOrEqual(8);
+    for (const p of STORE_PRODUCTS) {
+      expect(p.prices.USD).toBeGreaterThanOrEqual(100); // >= $1.00 USD -> 100 purchases >= $100
+      expect(p.prices.INR).toBeGreaterThanOrEqual(9900); // >= ₹99 INR (~$1.18)
+      expect(p.prices.EUR).toBeGreaterThanOrEqual(100);
+      expect(p.prices.GBP).toBeGreaterThanOrEqual(100);
+    }
+    expect(getStoreProduct('ajeeb_pass_monthly')?.prices.USD).toBe(499);
+    expect(getStoreProduct('billboard_takeover_24h')?.prices.USD).toBe(299);
   });
 
   it('provides at least 100 unique DO NOT PRESS chaos effects', () => {
