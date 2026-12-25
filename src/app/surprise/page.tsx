@@ -6,8 +6,15 @@ import { SurpriseBox } from '@/components/SurpriseBox';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Surprise Me — Random Quests & Side Missions',
-  description: 'Spin the KuchBhi mystery box for a randomly selected activity, paid task, or free challenge.',
+  title: 'Surprise Me — Random Cash Bounties & Chaos Dares',
+  description:
+    'Spin the KuchBhi.lol Mystery Box to pull a random paid bounty (₹199+), weird dare, or free challenge. Great for daily Reels & Shorts.',
+  alternates: { canonical: '/surprise' },
+  openGraph: {
+    title: 'Surprise Me — Random Cash Bounties & Chaos Dares | KuchBhi.lol',
+    description: 'Spin the mystery box for a live paid gig or wild free challenge.',
+    url: '/surprise',
+  },
 };
 
 export default async function SurprisePage() {

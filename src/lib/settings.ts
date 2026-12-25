@@ -61,8 +61,8 @@ export async function setSetting(key: string, value: unknown, updatedBy: string)
 }
 
 export async function getCommissionRateBps(): Promise<number> {
-  const val = await getSetting<number>('commission_rate_bps', Number(process.env.DEFAULT_COMMISSION_RATE_BPS || 1000));
-  if (typeof val !== 'number' || Number.isNaN(val) || val < 0 || val > 5000) return 1000;
+  const val = await getSetting<number>('commission_rate_bps', Number(process.env.DEFAULT_COMMISSION_RATE_BPS || 1500));
+  if (typeof val !== 'number' || Number.isNaN(val) || val < 0 || val > 5000) return 1500;
   return Math.round(val);
 }
 
@@ -83,8 +83,8 @@ export async function getHomepageAnnouncement(): Promise<{
 }> {
   return getSetting('homepage_announcement', {
     enabled: true,
-    text: 'EVERY TASK DROPS FOR 7 DAYS. NO GHOST TOWN. NO BORING FEEDS.',
-    ctaLabel: 'Drop a task',
-    ctaHref: '/tasks/new',
+    text: "INDIA'S 7-DAY CHAOTIC BOUNTY BOARD · DROP A ₹199+ TASK OR SPONSOR A VIRAL CHALLENGE.",
+    ctaLabel: 'Boost a drop',
+    ctaHref: '/sponsor',
   });
 }

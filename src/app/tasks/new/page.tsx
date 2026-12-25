@@ -301,12 +301,12 @@ function CreateTaskForm() {
               <div className="col-span-2">
                 <input
                   type="number"
-                  min={50}
+                  min={currency === 'INR' ? 199 : 1}
                   max={500000}
                   value={rewardAmountMajor}
                   onChange={(e) => setRewardAmountMajor(e.target.value)}
                   className="kb-input font-mono font-bold"
-                  placeholder="Amount"
+                  placeholder={currency === 'INR' ? 'Min ₹199' : 'Amount'}
                   required
                 />
               </div>
@@ -324,7 +324,10 @@ function CreateTaskForm() {
           )}
           {taskType === 'paid' && (
             <p className="text-xs font-mono text-muted mt-1.5">
-              Sandbox mode tracks payments via verified webhooks (no escrow claims). Configurable platform commission applies.
+              Min ₹199 for INR bounties · 15% platform fee on payouts (verified webhooks, no fake escrow claims). Want pinned placement?{' '}
+              <Link href="/sponsor" className="underline font-bold text-coral">
+                Boost your drop from ₹99 →
+              </Link>
             </p>
           )}
         </div>
@@ -336,7 +339,7 @@ function CreateTaskForm() {
             className="kb-input min-h-[80px]"
             value={completionRequirements}
             onChange={(e) => setCompletionRequirements(e.target.value)}
-            placeholder="How will you verify the quest is done? (e.g. screenshot, video link, meetup selfie)"
+            placeholder="How will you verify the bounty is done? (e.g. Instagram Reel link, YouTube Short, Loom video, screenshot)"
           />
         </div>
 
@@ -351,7 +354,7 @@ function CreateTaskForm() {
                   type="button"
                   onClick={() => setMedia((prev) => prev.filter((x) => x.storageKey !== m.storageKey))}
                   aria-label="Remove image"
-                  className="absolute top-1 right-1 w-5 h-5 rounded-full bg-ink text-white flex items-center justify-center"
+                  className="absolute top-1 right-1 w-5 h-5 rounded-full bg-[#0f0f0f] text-white border border-white/40 flex items-center justify-center"
                 >
                   <X className="w-3 h-3" />
                 </button>

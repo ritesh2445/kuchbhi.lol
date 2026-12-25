@@ -15,8 +15,9 @@ import {
   Star,
   ArrowLeft,
   MessageSquare,
+  Share2,
 } from 'lucide-react';
-import { formatMoney, formatRelativeTime, formatTimeLeft } from '@/lib/format';
+import { formatMoney, formatRelativeTime, formatTimeLeft, getContrastTextColor } from '@/lib/format';
 import { Avatar } from './ui/Primitives';
 import { useAuth } from './AuthProvider';
 import { useToast } from './ToastProvider';
@@ -151,6 +152,29 @@ export function TaskDetailClient({ taskId }: { taskId: string }) {
     if (json.ok) {
       toast(json.data.saved ? 'Saved!' : 'Removed from saved.', 'success');
       load();
+    }
+  };
+
+  const handleShareReel = async () => {
+    const rewardLabel =
+      task.taskType === 'paid'
+        ? formatMoney(task.rewardAmountMinor, task.currency)
+        : 'a free chaos dare';
+    const url = typeof window !== 'undefined' ? window.location.href : `https://kuchbhi.lol/tasks/${task.id}`;
+    const caption = `Someone on KuchBhi.lol dropped ${rewardLabel} for: "${task.title}" (${timeInfo.label}) 👀\n${url}`;
+    try {
+      if (typeof navigator !== 'undefined' && navigator.share) {
+        await navigator.share({ title: task.title, text: caption, url });
+        return;
+      }
+    } catch {
+      // User dismissed native share sheet — fall back to clipboard
+    }
+    try {
+      await navigator.clipboard.writeText(caption);
+      toast('Reel hook & link copied! Paste into Instagram/Shorts.', 'success');
+    } catch {
+      toast('Could not copy link. Copy the URL from your browser bar.', 'error');
     }
   };
 
@@ -290,10 +314,16 @@ export function TaskDetailClient({ taskId }: { taskId: string }) {
           <div className="kb-card p-6 md:p-8 bg-surface relative">
             <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
               <div className="flex flex-wrap gap-2">
-                <span className="kb-pill text-[#0f0f0f]" style={{ backgroundColor: task.category.color }}>
+                <span
+                  className="kb-pill"
+                  style={{
+                    backgroundColor: task.category.color,
+                    color: getContrastTextColor(task.category.color),
+                  }}
+                >
                   {task.category.name}
                 </span>
-                <span className={`kb-pill ${task.status === 'completed' ? 'bg-acid text-[#0f0f0f]' : task.isExpired ? 'bg-ink text-white' : 'bg-surface-2'}`}>
+                <span className={`kb-pill ${task.status === 'completed' ? 'bg-acid text-[#0f0f0f]' : task.isExpired ? 'bg-[#0f0f0f] text-white' : 'bg-surface-2'}`}>
                   {task.isExpired && task.status === 'active' ? 'EXPIRED' : task.status.toUpperCase()}
                 </span>
                 {task.consentRequired && (
@@ -304,6 +334,14 @@ export function TaskDetailClient({ taskId }: { taskId: string }) {
               </div>
 
               <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleShareReel}
+                  className="kb-btn py-1.5 px-3 text-xs bg-acid text-[#0f0f0f]"
+                >
+                  <Share2 className="w-3.5 h-3.5" />
+                  Share
+                </button>
                 <button
                   type="button"
                   onClick={handleSave}

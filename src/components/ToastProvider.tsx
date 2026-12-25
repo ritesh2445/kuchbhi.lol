@@ -3,6 +3,7 @@
 import React, { createContext, useCallback, useContext, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { CheckCircle2, AlertTriangle, Info, X } from 'lucide-react';
+import { playSound } from '@/lib/sound';
 
 type ToastType = 'success' | 'error' | 'info';
 
@@ -29,6 +30,9 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     (message: string, type: ToastType = 'info') => {
       const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
       setItems((prev) => [...prev.slice(-3), { id, type, message }]);
+      if (type === 'success') playSound('coin');
+      else if (type === 'error') playSound('error');
+      else playSound('pop');
       setTimeout(() => dismiss(id), 4200);
     },
     [dismiss]

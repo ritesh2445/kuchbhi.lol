@@ -15,7 +15,7 @@ import { queryActiveTasks, listCategories } from '@/lib/tasks';
 import { getHomepageAnnouncement } from '@/lib/settings';
 import { getDb } from '@/db/client';
 import { ensureMigrated } from '@/db/schema';
-import { formatMoney } from '@/lib/format';
+import { formatMoney, getContrastTextColor } from '@/lib/format';
 import { TaskCard } from '@/components/TaskCard';
 import { SurpriseBox } from '@/components/SurpriseBox';
 import { MysteryTeaser } from '@/components/MysteryTeaser';
@@ -63,7 +63,7 @@ export default async function HomePage() {
     <div className="overflow-x-hidden">
       {/* Configurable top tape banner */}
       {announcement.enabled && (
-        <div className="bg-ink text-acid border-b-[2.5px] border-border px-4 py-2 text-center">
+        <div className="bg-[#0f0f0f] text-acid border-b-[2.5px] border-border px-4 py-2 text-center">
           <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-center gap-3 text-xs font-mono font-bold tracking-wider">
             <span>⚡ {announcement.text}</span>
             <Link
@@ -83,7 +83,7 @@ export default async function HomePage() {
           <div className="lg:col-span-7 relative">
             <div className="inline-flex flex-wrap items-center gap-2 mb-5">
               <span className="kb-pill bg-acid text-[#0f0f0f] -rotate-2 shadow-sticker-sm">
-                <Flame className="w-3.5 h-3.5" /> 18+ Internet Playground
+                <Flame className="w-3.5 h-3.5" /> India&apos;s 7-Day Bounty Board
               </span>
               <span className="kb-pill bg-surface text-ink rotate-1">
                 {liveTaskCount} live drops right now
@@ -105,14 +105,14 @@ export default async function HomePage() {
             </h1>
 
             <p className="text-lg md:text-xl font-medium text-ink/85 max-w-xl mb-8 leading-snug">
-              Post literally any reasonable task. Offer cash for someone to do it, join weird free challenges, or spin the mystery box until tonight stops feeling like a Tuesday.
+              Post a crazy, funny, or useful task starting at <strong className="text-ink">₹199</strong>. Pay someone to pull it off, claim cash bounties, or spin the mystery box. Every drop vanishes in 7 days.
             </p>
 
             {/* Primary CTA cluster with hand-drawn arrow */}
             <div className="flex flex-wrap items-center gap-3.5 relative">
               <Link
                 href="/tasks/new"
-                className="kb-btn bg-coral text-white text-base md:text-lg px-6 py-3.5 shadow-sticker hover:-rotate-1"
+                className="kb-btn kb-btn-shine bg-coral text-white text-base md:text-lg px-6 py-3.5 shadow-sticker hover:-rotate-1"
               >
                 <Plus className="w-5 h-5 stroke-[3]" /> Post a Task
               </Link>
@@ -124,7 +124,8 @@ export default async function HomePage() {
               </Link>
               <Link
                 href="/surprise"
-                className="kb-btn bg-acid text-[#0f0f0f] text-base md:text-lg px-5 py-3.5 shadow-sticker -rotate-1 hover:rotate-2"
+                data-sfx="whoosh"
+                className="kb-btn kb-btn-shine bg-acid text-[#0f0f0f] text-base md:text-lg px-5 py-3.5 shadow-sticker -rotate-1 hover:rotate-2"
               >
                 <Sparkles className="w-5 h-5" /> Surprise Me
               </Link>
@@ -172,12 +173,15 @@ export default async function HomePage() {
                     />
                     <div className="flex items-center justify-between gap-2 mb-2">
                       <span
-                        className="kb-pill text-[#0f0f0f]"
-                        style={{ backgroundColor: t.category.color }}
+                        className="kb-pill"
+                        style={{
+                          backgroundColor: t.category.color,
+                          color: getContrastTextColor(t.category.color),
+                        }}
                       >
                         {t.category.name}
                       </span>
-                      <span className="font-mono font-black text-xs px-2 py-0.5 rounded bg-ink text-acid">
+                      <span className="font-mono font-black text-xs px-2 py-0.5 rounded bg-[#0f0f0f] text-acid border border-border">
                         {t.taskType === 'paid'
                           ? formatMoney(t.rewardAmountMinor, t.currency)
                           : 'FREE'}
@@ -197,7 +201,7 @@ export default async function HomePage() {
                   <p className="text-sm font-medium mb-4">
                     Be the first human to pin a wild task for the next 7 days.
                   </p>
-                  <Link href="/tasks/new" className="kb-btn bg-ink text-acid text-sm">
+                  <Link href="/tasks/new" className="kb-btn bg-[#0f0f0f] text-acid border-[#0f0f0f] text-sm">
                     Pin First Task →
                   </Link>
                 </div>
@@ -209,7 +213,7 @@ export default async function HomePage() {
 
       {/* TILTED MARQUEE TAPE */}
       <div className="relative py-4 -mx-4 overflow-hidden select-none">
-        <div className="bg-ink text-acid border-y-[3px] border-border py-3 -rotate-[1.2deg] scale-[1.03] shadow-md">
+        <div className="bg-[#0f0f0f] text-acid border-y-[3px] border-border py-3 -rotate-[1.2deg] scale-[1.03] shadow-md">
           <div className="flex whitespace-nowrap animate-marquee gap-8 font-display font-black text-lg md:text-xl tracking-wide">
             {[...marqueeItems, ...marqueeItems, ...marqueeItems].map((word, idx) => (
               <span key={idx} className="inline-flex items-center gap-8">
@@ -348,6 +352,28 @@ export default async function HomePage() {
         </div>
       </section>
 
+      {/* SPONSOR & HOT DROP REVENUE BANNER */}
+      <section className="max-w-7xl mx-auto px-4 mt-14">
+        <div className="kb-card p-6 md:p-8 bg-acid text-[#0f0f0f] flex flex-col md:flex-row items-start md:items-center justify-between gap-6 -rotate-[0.4deg]">
+          <div className="max-w-2xl">
+            <span className="kb-pill bg-[#0f0f0f] text-acid border-[#0f0f0f] mb-2">
+              <Flame className="w-3.5 h-3.5" /> For Brands, Creators &amp; Chaos Posters
+            </span>
+            <h2 className="font-display font-black text-2xl md:text-3xl tracking-tight mb-1.5">
+              Want instant eyeballs? Pin a Hot Drop or sponsor a viral challenge.
+            </h2>
+            <p className="text-sm font-medium opacity-85">
+              Boost your task from <strong>₹99</strong> for pinned feed + Mystery Box priority, or launch a 7-day brand/creator bounty built to hit Reels &amp; Shorts.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <Link href="/sponsor" className="kb-btn bg-[#0f0f0f] text-acid border-[#0f0f0f] text-sm px-5 py-3">
+              See Boost &amp; Sponsor Plans <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
       {/* TRUST & SAFETY MANIFESTO */}
       <section className="max-w-7xl mx-auto px-4 mt-16">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
@@ -370,9 +396,9 @@ export default async function HomePage() {
               <HeartHandshake className="w-8 h-8 text-berry" />
               <BadgeIndianRupee className="w-7 h-7 text-ink" />
             </div>
-            <h3 className="font-display font-black text-xl mb-1.5">Honest Consent & Cash</h3>
+            <h3 className="font-display font-black text-xl mb-1.5">Built for Reels &amp; Cash</h3>
             <p className="text-sm text-muted">
-              Dating & meetups are strictly opt-in and mutual. Payments are verified via webhooks with zero fake escrow claims.
+              Every completed bounty can link straight to an Instagram Reel or YouTube Short. Transparent 15% platform fee, verified webhooks, zero fake escrow claims.
             </p>
           </div>
         </div>

@@ -12,28 +12,34 @@ import {
   Bell,
   Sun,
   Moon,
+  Volume2,
+  VolumeX,
   LayoutDashboard,
   ShieldAlert,
   LogOut,
   Menu,
   X,
+  Flame,
 } from 'lucide-react';
 import { useTheme } from './ThemeProvider';
+import { useSound } from './SoundProvider';
 import { useAuth } from './AuthProvider';
 import { Avatar } from './ui/Primitives';
 import { cn } from '@/lib/ids';
 
 const NAV_LINKS = [
-  { href: '/explore', label: 'Explore', icon: Compass },
+  { href: '/explore', label: 'Bounties', icon: Compass },
   { href: '/surprise', label: 'Surprise Me', icon: Sparkles },
-  { href: '/people', label: 'People', icon: Users },
+  { href: '/sponsor', label: 'Boost / Sponsor', icon: Flame },
 ];
 
 export function Navbar() {
   const pathname = usePathname();
   const { theme, toggleTheme } = useTheme();
+  const { muted, toggleMute } = useSound();
   const { user, unreadNotifications, unreadMessages, logout } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   const isStaff = user && ['support_agent', 'moderator', 'admin', 'super_admin'].includes(user.role);
 
@@ -79,9 +85,18 @@ export function Navbar() {
           <div className="flex items-center gap-2">
             <button
               type="button"
+              onClick={toggleMute}
+              aria-label={muted ? 'Unmute sound effects' : 'Mute sound effects'}
+              title={muted ? 'SFX Off — tap to enable' : 'SFX On — tap to mute'}
+              className="w-9 h-9 rounded-xl border-2 border-border bg-surface flex items-center justify-center hover:bg-surface-2 transition-transform active:scale-90"
+            >
+              {muted ? <VolumeX className="w-4 h-4 text-muted" /> : <Volume2 className="w-4 h-4 text-coral" />}
+            </button>
+            <button
+              type="button"
               onClick={toggleTheme}
               aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
-              className="w-9 h-9 rounded-xl border-2 border-border bg-surface flex items-center justify-center hover:bg-surface-2 transition-colors"
+              className="w-9 h-9 rounded-xl border-2 border-border bg-surface flex items-center justify-center hover:bg-surface-2 transition-transform active:scale-90"
             >
               {theme === 'light' ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4 text-acid" />}
             </button>
@@ -191,13 +206,63 @@ export function Navbar() {
             <button
               type="button"
               className="md:hidden w-9 h-9 rounded-xl border-2 border-border bg-surface flex items-center justify-center"
-              onClick={() => setMenuOpen((o) => !o)}
+              onClick={() => setMobileOpen((o) => !o)}
               aria-label="Toggle mobile menu"
+              aria-expanded={mobileOpen}
             >
-              {menuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+              {mobileOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
             </button>
           </div>
         </div>
+
+        {/* Mobile slide-down drawer (works for both signed-in and signed-out users) */}
+        {mobileOpen && (
+          <div className="md:hidden border-t-2 border-border bg-surface px-4 py-3 space-y-1.5">
+            {NAV_LINKS.map((item) => {
+              const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+              const Icon = item.icon;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setMobileOpen(false)}
+                  className={cn(
+                    'flex items-center gap-2.5 px-3 py-2.5 rounded-xl font-display font-bold text-sm border-2 transition-colors',
+                    active ? 'bg-acid text-[#0f0f0f] border-border' : 'border-transparent hover:bg-surface-2'
+                  )}
+                >
+                  <Icon className="w-4 h-4" />
+                  {item.label}
+                </Link>
+              );
+            })}
+            <Link
+              href="/tasks/new"
+              onClick={() => setMobileOpen(false)}
+              className="flex items-center justify-center gap-2 kb-btn bg-coral text-white text-sm w-full mt-2"
+            >
+              <Plus className="w-4 h-4 stroke-[3]" /> Post a Bounty (₹199+)
+            </Link>
+            {!user && (
+              <div className="grid grid-cols-2 gap-2 pt-2 border-t border-surface-2">
+                <Link
+                  href="/auth/login"
+                  onClick={() => setMobileOpen(false)}
+                  className="kb-btn bg-paper text-ink text-xs py-2"
+                >
+                  Log in
+                </Link>
+                <Link
+                  href="/auth/register"
+                  onClick={() => setMobileOpen(false)}
+                  className="kb-btn bg-acid text-[#0f0f0f] text-xs py-2"
+                >
+                  Join 18+
+                </Link>
+              </div>
+            )}
+          </div>
+        )}
       </header>
 
       {/* Mobile bottom navigation bar */}
@@ -233,14 +298,14 @@ export function Navbar() {
           <Plus className="w-6 h-6 stroke-[3]" />
         </Link>
         <Link
-          href="/people"
+          href="/sponsor"
           className={cn(
             'flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[10px] font-mono font-bold',
-            pathname.startsWith('/people') ? 'text-coral' : 'text-muted'
+            pathname.startsWith('/sponsor') ? 'text-coral' : 'text-muted'
           )}
         >
-          <Users className="w-5 h-5" />
-          People
+          <Flame className="w-5 h-5" />
+          Boost
         </Link>
         <Link
           href={user ? '/dashboard' : '/auth/login'}

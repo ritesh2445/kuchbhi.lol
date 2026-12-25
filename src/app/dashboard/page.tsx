@@ -35,6 +35,13 @@ function DashboardClient() {
   const [data, setData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
 
+  useEffect(() => {
+    const t = sp.get('tab') as Tab | null;
+    if (t && ['overview', 'my-tasks', 'applications', 'assignments', 'saved', 'transactions', 'notifications', 'settings'].includes(t)) {
+      setTab(t);
+    }
+  }, [sp]);
+
   // Settings state
   const [displayName, setDisplayName] = useState('');
   const [bio, setBio] = useState('');
@@ -159,7 +166,7 @@ function DashboardClient() {
             type="button"
             onClick={() => setTab(t.id)}
             className={`kb-pill shrink-0 cursor-pointer py-2 px-3.5 ${
-              tab === t.id ? 'bg-ink text-acid' : 'bg-surface hover:bg-surface-2'
+              tab === t.id ? 'bg-[#0f0f0f] text-acid' : 'bg-surface hover:bg-surface-2'
             }`}
           >
             {t.label}

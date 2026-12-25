@@ -26,7 +26,14 @@ export function Avatar({
     .join('')
     .toUpperCase();
 
-  const colors = ['bg-acid', 'bg-sky', 'bg-mango', 'bg-violet text-white', 'bg-coral text-white', 'bg-berry text-white'];
+  const colors = [
+    'bg-acid text-[#0f0f0f]',
+    'bg-sky text-[#0f0f0f]',
+    'bg-mango text-[#0f0f0f]',
+    'bg-violet text-white',
+    'bg-coral text-white',
+    'bg-berry text-white',
+  ];
   const hash = Array.from(name).reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
   const bg = colors[hash % colors.length];
 
@@ -44,7 +51,7 @@ export function Avatar({
       className={cn(
         sizes[size],
         bg,
-        'rounded-full border-2 border-border flex items-center justify-center font-display font-black text-[#111111] shrink-0',
+        'rounded-full border-2 border-border flex items-center justify-center font-display font-black shrink-0',
         className
       )}
       aria-hidden="true"

@@ -6,14 +6,17 @@ import { motion } from 'framer-motion';
 import { LockOpen, Eye, ArrowRight, Sparkles } from 'lucide-react';
 import type { TaskCardItem } from '@/lib/tasks';
 import { formatMoney, formatTimeLeft } from '@/lib/format';
+import { useSound } from './SoundProvider';
 
 export function MysteryTeaser({ task }: { task: TaskCardItem | null }) {
   const [revealed, setRevealed] = useState(false);
+  const { play } = useSound();
 
   if (!task) return null;
 
   const crack = () => {
     setRevealed(true);
+    play('reveal');
     try {
       const prev = JSON.parse(localStorage.getItem('kb_quest_stamps') || '{}');
       localStorage.setItem('kb_quest_stamps', JSON.stringify({ ...prev, mystery: true }));
@@ -25,7 +28,7 @@ export function MysteryTeaser({ task }: { task: TaskCardItem | null }) {
 
   return (
     <div id="mystery" className="relative">
-      <div className="kb-card bg-ink text-paper border-border p-6 md:p-8 relative overflow-hidden">
+      <div className="kb-card bg-[#111114] text-[#faf6eb] border-border p-6 md:p-8 relative overflow-hidden">
         <div className="absolute -right-8 -top-8 w-36 h-36 rounded-full bg-acid/20 blur-2xl pointer-events-none" />
         <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
           <span className="kb-pill bg-acid text-[#0f0f0f] border-[#0f0f0f] -rotate-1">
@@ -47,7 +50,7 @@ export function MysteryTeaser({ task }: { task: TaskCardItem | null }) {
               </span>{' '}
               {task.category.name.toLowerCase()} quest.
             </p>
-            <div className="relative rounded-xl border-2 border-dashed border-paper/40 p-4 my-4 bg-white/5 overflow-hidden">
+            <div className="relative rounded-xl border-2 border-dashed border-[#faf6eb]/40 p-4 my-4 bg-white/5 overflow-hidden">
               <p className="font-display font-bold text-lg blur-md select-none opacity-60">
                 {task.title} — {task.description.slice(0, 90)}
               </p>
@@ -56,12 +59,13 @@ export function MysteryTeaser({ task }: { task: TaskCardItem | null }) {
                 whileHover={{ scale: 1.04, rotate: -1 }}
                 whileTap={{ scale: 0.95 }}
                 onClick={crack}
-                className="kb-btn bg-acid text-[#0f0f0f] border-[#0f0f0f] absolute inset-0 m-auto w-fit h-fit px-5 py-2.5 text-sm shadow-sticker-coral"
+                data-sfx="stamp"
+                className="kb-btn kb-btn-shine bg-acid text-[#0f0f0f] border-[#0f0f0f] absolute inset-0 m-auto w-fit h-fit px-5 py-2.5 text-sm shadow-sticker-coral"
               >
                 <LockOpen className="w-4 h-4" /> RIP TAPE TO REVEAL
               </motion.button>
             </div>
-            <p className="text-xs font-mono text-paper/65">
+            <p className="text-xs font-mono text-[#faf6eb]/70">
               Zero clickbait — this is a real live task waiting for an applicant.
             </p>
           </div>
@@ -77,7 +81,7 @@ export function MysteryTeaser({ task }: { task: TaskCardItem | null }) {
             <h3 className="font-display font-black text-2xl md:text-3xl tracking-tight mb-2">
               {task.title}
             </h3>
-            <p className="text-sm text-paper/80 mb-5 max-w-2xl line-clamp-3">
+            <p className="text-sm text-[#faf6eb]/85 mb-5 max-w-2xl line-clamp-3">
               {task.description}
             </p>
             <div className="flex flex-wrap items-center gap-3">
@@ -87,7 +91,7 @@ export function MysteryTeaser({ task }: { task: TaskCardItem | null }) {
               >
                 Accept / View Task <ArrowRight className="w-4 h-4" />
               </Link>
-              <span className="font-mono text-xs text-paper/70">
+              <span className="font-mono text-xs text-[#faf6eb]/75">
                 {task.applicationsCount} already jumped in
               </span>
             </div>

@@ -392,7 +392,7 @@ export const DEFAULT_CATEGORIES = [
 ];
 
 export const DEFAULT_SETTINGS: Array<{ key: string; value: unknown }> = [
-  { key: 'commission_rate_bps', value: Number(process.env.DEFAULT_COMMISSION_RATE_BPS || 1000) },
+  { key: 'commission_rate_bps', value: Number(process.env.DEFAULT_COMMISSION_RATE_BPS || 1500) },
   { key: 'default_currency', value: process.env.DEFAULT_CURRENCY || 'INR' },
   {
     key: 'homepage_announcement',

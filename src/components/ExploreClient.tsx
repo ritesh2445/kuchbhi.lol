@@ -8,6 +8,7 @@ import type { TaskCardItem } from '@/lib/tasks';
 import { TaskCard } from './TaskCard';
 import { EmptyState, SkeletonCard } from './ui/Primitives';
 import { useAuth } from './AuthProvider';
+import { getContrastTextColor } from '@/lib/format';
 
 interface CategoryItem {
   id: string;
@@ -178,7 +179,7 @@ export function ExploreClient({
                 type="button"
                 onClick={() => setType(item.id)}
                 className={`kb-pill cursor-pointer transition-colors ${
-                  type === item.id ? 'bg-ink text-acid' : 'bg-paper hover:bg-surface-2'
+                  type === item.id ? 'bg-[#0f0f0f] text-acid' : 'bg-paper hover:bg-surface-2'
                 }`}
               >
                 {item.label}
@@ -228,9 +229,13 @@ export function ExploreClient({
                 key={c.id}
                 type="button"
                 onClick={() => applyFilter(c.slug)}
-                style={category === c.slug ? { backgroundColor: c.color } : undefined}
+                style={
+                  category === c.slug
+                    ? { backgroundColor: c.color, color: getContrastTextColor(c.color) }
+                    : undefined
+                }
                 className={`kb-pill shrink-0 cursor-pointer ${
-                  category === c.slug ? 'text-[#0f0f0f] shadow-sticker-sm' : 'bg-paper hover:bg-surface-2'
+                  category === c.slug ? 'shadow-sticker-sm' : 'bg-paper hover:bg-surface-2'
                 }`}
               >
                 {c.name}

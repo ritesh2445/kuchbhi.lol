@@ -5,10 +5,11 @@ import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { Heart, MapPin, Globe, Clock, Flame, Users, ShieldCheck } from 'lucide-react';
 import type { TaskCardItem } from '@/lib/tasks';
-import { formatMoney, formatTimeLeft } from '@/lib/format';
+import { formatMoney, formatTimeLeft, getContrastTextColor } from '@/lib/format';
 import { Avatar } from './ui/Primitives';
 import { useAuth } from './AuthProvider';
 import { useToast } from './ToastProvider';
+import { useSound } from './SoundProvider';
 import { cn } from '@/lib/ids';
 
 const TILT_CLASSES = [
@@ -33,6 +34,7 @@ export function TaskCard({
 }) {
   const { user } = useAuth();
   const { toast } = useToast();
+  const { play } = useSound();
   const [saved, setSaved] = useState(Boolean(task.isSaved));
   const [saving, setSaving] = useState(false);
   const [timeInfo, setTimeInfo] = useState(() => formatTimeLeft(task.expiresAt));
@@ -73,6 +75,7 @@ export function TaskCard({
         const nextSaved = Boolean(json.data.saved);
         setSaved(nextSaved);
         onSavedChange?.(task.id, nextSaved);
+        play(nextSaved ? 'pop' : 'click');
         toast(nextSaved ? 'Stashed in your chaos locker!' : 'Removed from saved.', 'success');
       } else {
         toast(json.error?.message || 'Could not update save state.', 'error');
@@ -123,8 +126,11 @@ export function TaskCard({
           <div className="flex items-start justify-between gap-2 mb-3">
             <div className="flex flex-wrap items-center gap-1.5">
               <span
-                className="kb-pill text-[#0f0f0f]"
-                style={{ backgroundColor: task.category.color || '#C8FF00' }}
+                className="kb-pill"
+                style={{
+                  backgroundColor: task.category.color || '#C8FF00',
+                  color: getContrastTextColor(task.category.color || '#C8FF00'),
+                }}
               >
                 {task.category.name}
               </span>

@@ -15,9 +15,11 @@ import {
   ShieldCheck,
   Plus,
 } from 'lucide-react';
-import { formatMoney, formatTimeLeft } from '@/lib/format';
+import { formatMoney, formatTimeLeft, getContrastTextColor } from '@/lib/format';
 import { useAuth } from './AuthProvider';
 import { useToast } from './ToastProvider';
+import { useSound } from './SoundProvider';
+import { playSound } from '@/lib/sound';
 import { StarburstSeal } from './Scribbles';
 
 interface SurpriseResult {
@@ -71,6 +73,7 @@ export function SurpriseBox({
 }) {
   const { user } = useAuth();
   const { toast } = useToast();
+  const { play } = useSound();
   const [spinning, setSpinning] = useState(false);
   const [flashIdx, setFlashIdx] = useState(0);
   const [result, setResult] = useState<SurpriseResult | null>(null);
@@ -87,7 +90,8 @@ export function SurpriseBox({
 
     const ticker = setInterval(() => {
       setFlashIdx((i) => (i + 1) % SPIN_FLASHES.length);
-    }, 130);
+      playSound('tick');
+    }, 115);
 
     try {
       const qs = new URLSearchParams();
@@ -101,9 +105,14 @@ export function SurpriseBox({
       ]);
       const json = await res.json();
       if (json.ok && json.data) {
-        setResult(json.data as SurpriseResult);
+        const surpriseData = json.data as SurpriseResult;
+        setResult(surpriseData);
         setBurstKey((k) => k + 1);
         setSpinsCount((c) => c + 1);
+        play('reveal');
+        if (surpriseData.kind === 'task' && surpriseData.item.taskType === 'paid') {
+          setTimeout(() => play('coin'), 180);
+        }
         try {
           const prev = JSON.parse(localStorage.getItem('kb_quest_stamps') || '{}');
           localStorage.setItem('kb_quest_stamps', JSON.stringify({ ...prev, surprise: true }));
@@ -149,7 +158,7 @@ export function SurpriseBox({
         <div className={compact ? 'p-6 md:p-8' : 'p-7 md:p-10'}>
           <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
             <div className="flex items-center gap-2">
-              <span className="kb-pill bg-ink text-acid -rotate-2">
+              <span className="kb-pill bg-[#0f0f0f] text-acid border-border -rotate-2">
                 <Dices className="w-3.5 h-3.5" /> Mystery Crate
               </span>
               {spinsCount > 0 && (
@@ -240,8 +249,11 @@ export function SurpriseBox({
                 >
                   <div className="flex flex-wrap items-center gap-2 mb-3">
                     <span
-                      className="kb-pill text-[#0f0f0f]"
-                      style={{ backgroundColor: result.item.categoryColor || '#C8FF00' }}
+                      className="kb-pill"
+                      style={{
+                        backgroundColor: result.item.categoryColor || '#C8FF00',
+                        color: getContrastTextColor(result.item.categoryColor || '#C8FF00'),
+                      }}
                     >
                       {result.item.categoryName || result.item.vibe || 'Random Drop'}
                     </span>
@@ -348,7 +360,8 @@ export function SurpriseBox({
                     whileHover={{ scale: 1.04, rotate: -1.5 }}
                     whileTap={{ scale: 0.94, rotate: 2 }}
                     onClick={spin}
-                    className="kb-btn bg-coral text-white text-lg px-7 py-3.5 shadow-sticker"
+                    data-sfx="whoosh"
+                    className="kb-btn kb-btn-shine bg-coral text-white text-lg px-7 py-3.5 shadow-sticker"
                   >
                     <Sparkles className="w-5 h-5" /> SURPRISE ME
                   </motion.button>

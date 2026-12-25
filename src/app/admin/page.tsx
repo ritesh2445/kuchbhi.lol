@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { ShieldAlert, RefreshCw, Star, Trash2, Check, Ban } from 'lucide-react';
 import { useAuth } from '@/components/AuthProvider';
 import { useToast } from '@/components/ToastProvider';
-import { formatMoney, formatRelativeTime } from '@/lib/format';
+import { formatMoney, formatRelativeTime, getContrastTextColor } from '@/lib/format';
 
 type AdminTab = 'overview' | 'users' | 'tasks' | 'reports' | 'transactions' | 'categories' | 'settings' | 'audit';
 
@@ -20,7 +20,7 @@ export default function AdminPage() {
   const [transactions, setTransactions] = useState<Array<Record<string, unknown>>>([]);
   const [categories, setCategories] = useState<Array<Record<string, unknown>>>([]);
   const [auditLogs, setAuditLogs] = useState<Array<Record<string, unknown>>>([]);
-  const [commissionBps, setCommissionBps] = useState(1000);
+  const [commissionBps, setCommissionBps] = useState(1500);
   const [bannerText, setBannerText] = useState('');
   const [newCatName, setNewCatName] = useState('');
   const [newCatColor, setNewCatColor] = useState('#C8FF00');
@@ -106,7 +106,7 @@ export default function AdminPage() {
             type="button"
             onClick={() => setTab(t)}
             className={`kb-pill shrink-0 cursor-pointer py-2 px-3.5 ${
-              tab === t ? 'bg-ink text-acid' : 'bg-surface hover:bg-surface-2'
+              tab === t ? 'bg-[#0f0f0f] text-acid' : 'bg-surface hover:bg-surface-2'
             }`}
           >
             {t}
@@ -257,7 +257,14 @@ export default function AdminPage() {
           </form>
           <div className="flex flex-wrap gap-2">
             {categories.map((c) => (
-              <span key={String(c.id)} className="kb-pill text-[#0f0f0f]" style={{ backgroundColor: String(c.color) }}>
+              <span
+                key={String(c.id)}
+                className="kb-pill"
+                style={{
+                  backgroundColor: String(c.color),
+                  color: getContrastTextColor(String(c.color)),
+                }}
+              >
                 {String(c.name)}
               </span>
             ))}
@@ -283,7 +290,7 @@ export default function AdminPage() {
           className="kb-card p-6 bg-surface space-y-4 max-w-xl"
         >
           <div>
-            <label className="kb-label">Platform Commission (basis points, 1000 = 10%)</label>
+            <label className="kb-label">Platform Commission (basis points, 1500 = 15%)</label>
             <input type="number" min={0} max={5000} value={commissionBps} onChange={(e) => setCommissionBps(Number(e.target.value))} className="kb-input font-mono" />
           </div>
           <div>

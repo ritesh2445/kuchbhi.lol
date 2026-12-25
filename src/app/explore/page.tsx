@@ -6,8 +6,16 @@ import { ExploreClient } from '@/components/ExploreClient';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Explore Live 7-Day Tasks',
-  description: 'Browse trending paid gigs, weird random dares, free community challenges, and local experiences on KuchBhi.',
+  title: 'Explore Live 7-Day Bounties & Gigs',
+  description:
+    'Browse trending paid bounties (₹199+), weird dares, creative roasts, and free challenges disappearing in 7 days on KuchBhi.lol.',
+  alternates: { canonical: '/explore' },
+  openGraph: {
+    title: 'Explore Live 7-Day Bounties & Gigs | KuchBhi.lol',
+    description:
+      'Live cash bounties from ₹199 and weird free challenges across India. Every drop expires in 7 days.',
+    url: '/explore',
+  },
 };
 
 export default async function ExplorePage() {

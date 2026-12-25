@@ -56,7 +56,7 @@ export function QuestStampCard() {
             </p>
           </div>
         </div>
-        <span className="font-mono font-black text-sm px-2.5 py-1 rounded-lg bg-ink text-acid">
+        <span className="font-mono font-black text-sm px-2.5 py-1 rounded-lg bg-[#0f0f0f] text-acid border border-border">
           {pct}%
         </span>
       </div>

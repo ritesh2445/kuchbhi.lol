@@ -95,8 +95,8 @@ export const taskCreateSchema = z
       .optional()
       .default([]),
   })
-  .refine((d) => (d.taskType === 'paid' ? d.rewardAmountMajor >= 50 || d.currency !== 'INR' : true), {
-    message: 'Minimum reward for paid INR tasks is ₹50.',
+  .refine((d) => (d.taskType === 'paid' ? d.rewardAmountMajor >= 199 || d.currency !== 'INR' : true), {
+    message: 'Minimum reward for paid INR bounties is ₹199.',
     path: ['rewardAmountMajor'],
   })
   .refine((d) => (d.taskType === 'paid' ? d.rewardAmountMajor > 0 : true), {
