@@ -22,6 +22,8 @@ import { MysteryTeaser } from '@/components/MysteryTeaser';
 import { QuestStampCard } from '@/components/QuestStampCard';
 import { HandArrow, HandUnderline, JaggedDivider, StarburstSeal } from '@/components/Scribbles';
 import { DraggableHeroStickers, GlitchStamp, HoloTiltCard, MagneticWrap } from '@/components/MotionFX';
+import { GooglyEyes, WeirdnessDial } from '@/components/ChaosEngine';
+import { RunawayNormalButton } from '@/components/RunawayButton';
 import { getDailyIssueNumber } from '@/lib/dive';
 
 export const dynamic = 'force-dynamic';
@@ -84,7 +86,8 @@ export default async function HomePage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-center">
           {/* Left: Ransom-note display headline */}
           <div className="lg:col-span-7 relative min-w-0">
-            <div className="inline-flex flex-wrap items-center gap-2 mb-4 sm:mb-5">
+            <div className="inline-flex flex-wrap items-center gap-2.5 mb-4 sm:mb-5">
+              <GooglyEyes compact />
               <span className="kb-pill bg-acid text-[#0f0f0f] sm:-rotate-2 shadow-sticker-sm">
                 <Flame className="w-3.5 h-3.5" /> India&apos;s 7-Day Bounty Board
               </span>
@@ -141,6 +144,12 @@ export default async function HomePage() {
                 </Link>
               </MagneticWrap>
               <HandArrow className="hidden xl:block w-20 h-10 text-ink -ml-1 -mt-8 -rotate-12" />
+            </div>
+
+            {/* Absurd Runaway "Make Site Normal" gag button */}
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              <span className="font-mono text-[11px] text-muted">Too chaotic?</span>
+              <RunawayNormalButton />
             </div>
 
             {/* Honest live DB stats strip */}
@@ -238,8 +247,13 @@ export default async function HomePage() {
         </div>
       </div>
 
+      {/* WEIRDNESS DIAL (Interactive Chaos Mutator 0 -> 11) */}
+      <section className="max-w-7xl mx-auto px-4 mt-10">
+        <WeirdnessDial />
+      </section>
+
       {/* QUEST STAMP CARD (Zeigarnik progress hook) */}
-      <section className="max-w-7xl mx-auto px-4 mt-12">
+      <section className="max-w-7xl mx-auto px-4 mt-8">
         <QuestStampCard />
       </section>
 

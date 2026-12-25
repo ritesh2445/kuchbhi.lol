@@ -7,6 +7,7 @@ import { ToastProvider } from '@/components/ToastProvider';
 import { AuthProvider } from '@/components/AuthProvider';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
+import { ChaosEngine } from '@/components/ChaosEngine';
 import { getAppBaseUrl } from '@/lib/url';
 
 const displayFont = Bricolage_Grotesque({
@@ -136,6 +137,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <Navbar />
                 <main className="flex-1 overflow-x-clip">{children}</main>
                 <Footer />
+                <ChaosEngine />
               </ToastProvider>
             </AuthProvider>
           </SoundProvider>
