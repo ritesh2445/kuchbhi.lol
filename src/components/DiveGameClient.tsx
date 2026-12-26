@@ -26,6 +26,21 @@ import {
 import { DepthAbyssGauge, HoloTiltCard } from './MotionFX';
 import { useSound } from './SoundProvider';
 import { useToast } from './ToastProvider';
+import { triggerHaptic } from '@/lib/sound';
+
+const EXPLOSION_SHARDS = Array.from({ length: 22 }, (_, i) => {
+  const angle = (i / 22) * Math.PI * 2 + (i % 3) * 0.12;
+  const dist = 110 + (i % 5) * 42;
+  const emojis = ['💥', '🔥', '💣', '⚡', '✨', '💨'];
+  return {
+    id: i,
+    x: Math.round(Math.cos(angle) * dist),
+    y: Math.round(Math.sin(angle) * dist),
+    rot: (i % 2 === 0 ? 1 : -1) * (140 + i * 19),
+    emoji: emojis[i % emojis.length]!,
+    delay: (i % 4) * 0.025,
+  };
+});
 
 interface ClientPrompt {
   id: string;
@@ -114,6 +129,9 @@ export function DiveGameClient() {
   const [bombInput, setBombInput] = useState('');
   const [bombUsed, setBombUsed] = useState<string[]>([]);
   const [bombFuse, setBombFuse] = useState(10);
+  const [bombMaxFuse, setBombMaxFuse] = useState(10);
+  const [bombFlash, setBombFlash] = useState<'none' | 'pass' | 'explode'>('none');
+  const [resultFlash, setResultFlash] = useState<'none' | 'epic' | 'good' | 'surface'>('none');
   const bombTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const loadPack = useCallback(async (packId: string) => {
@@ -224,7 +242,17 @@ export function DiveGameClient() {
       };
       setLastResult(result);
       setHistory((prev) => [...prev, result]);
-      play(d.depthMeters >= 3400 ? 'reveal' : d.depthMeters >= 1500 ? 'coin' : 'pop');
+      if (d.depthMeters >= 3400) {
+        play('reveal');
+        setResultFlash('epic');
+      } else if (d.depthMeters >= 1500) {
+        play('coin');
+        setResultFlash('good');
+      } else {
+        play('stamp');
+        setResultFlash('surface');
+      }
+      setTimeout(() => setResultFlash('none'), 550);
 
       // Update local streak + total depth
       setStats((prev) => {
@@ -353,13 +381,17 @@ export function DiveGameClient() {
   // Party Bomb loop
   const startBomb = () => {
     play('whoosh');
+    triggerHaptic('bomb_pass');
+    const initialFuse = 9 + Math.floor(Math.random() * 5);
     setBombActive(true);
     setBombExploded(false);
+    setBombFlash('none');
     setBombScore(0);
     setBombUsed([]);
     setBombInput('');
     setBombPromptIdx(Math.floor(Math.random() * PARTY_BOMB_PROMPTS.length));
-    setBombFuse(9 + Math.floor(Math.random() * 6));
+    setBombFuse(initialFuse);
+    setBombMaxFuse(initialFuse);
   };
 
   useEffect(() => {
@@ -369,10 +401,16 @@ export function DiveGameClient() {
         if (f <= 1) {
           setBombExploded(true);
           setBombActive(false);
-          play('error');
+          setBombFlash('explode');
+          play('explosion');
+          setTimeout(() => setBombFlash('none'), 900);
           return 0;
         }
-        play('tick');
+        if (f <= 4) {
+          play('bomb_tick');
+        } else {
+          play('tick');
+        }
         return f - 1;
       });
     }, 1000);
@@ -384,18 +422,26 @@ export function DiveGameClient() {
   const passBomb = (e: React.FormEvent) => {
     e.preventDefault();
     const cleaned = bombInput.trim().toLowerCase();
-    if (cleaned.length < 2) return;
+    if (cleaned.length < 2) {
+      play('error');
+      return;
+    }
     if (bombUsed.includes(cleaned)) {
       play('error');
       toast('Already used! Think faster!', 'error');
       return;
     }
-    play('pop');
+    play('bomb_pass');
+    setBombFlash('pass');
+    setTimeout(() => setBombFlash('none'), 320);
     setBombUsed((prev) => [cleaned, ...prev.slice(0, 7)]);
-    setBombScore((s) => s + 1);
+    const nextScore = bombScore + 1;
+    const nextFuse = Math.max(4, 9 - Math.floor(nextScore / 3));
+    setBombScore(nextScore);
     setBombInput('');
     setBombPromptIdx((i) => (i + 1) % PARTY_BOMB_PROMPTS.length);
-    setBombFuse(Math.max(4, 9 - Math.floor(bombScore / 3)));
+    setBombFuse(nextFuse);
+    setBombMaxFuse(nextFuse);
   };
 
   const currentPrompt = prompts[roundIdx];
@@ -530,7 +576,25 @@ export function DiveGameClient() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             {/* Main Interactive Play Stage */}
             <div className="lg:col-span-7">
-              <div className="kb-card bg-surface p-5 sm:p-7 relative overflow-hidden">
+              <motion.div
+                animate={
+                  resultFlash === 'epic'
+                    ? { scale: [1, 1.025, 0.99, 1], x: [-5, 5, -3, 3, 0] }
+                    : resultFlash === 'good'
+                    ? { scale: [1, 1.015, 1] }
+                    : resultFlash === 'surface'
+                    ? { x: [-4, 4, -2, 2, 0] }
+                    : {}
+                }
+                transition={{ duration: 0.35 }}
+                className={`kb-card bg-surface p-5 sm:p-7 relative overflow-hidden transition-shadow ${
+                  resultFlash === 'epic'
+                    ? 'ring-4 ring-berry'
+                    : resultFlash === 'good'
+                    ? 'ring-4 ring-acid'
+                    : ''
+                }`}
+              >
                 {loading ? (
                   <div className="h-64 animate-pulse rounded-xl bg-surface-2" />
                 ) : finished ? (
@@ -696,7 +760,7 @@ export function DiveGameClient() {
                     </button>
                   </div>
                 )}
-              </div>
+              </motion.div>
             </div>
 
             {/* Right: Live Animated Abyss Depth Gauge */}
@@ -779,19 +843,107 @@ export function DiveGameClient() {
           </div>
         </>
       ) : (
-        /* PARTY BOMB MODE (Krillion Puffer Party inspired) */
-        <div className="max-w-2xl mx-auto">
+        /* PARTY BOMB MODE (Explosive Chaos Hot Potato) */
+        <div className="max-w-2xl mx-auto relative">
+          {/* Full-screen shockwave flash on BOOM */}
+          <AnimatePresence>
+            {bombFlash === 'explode' && (
+              <motion.div
+                initial={{ opacity: 0.95 }}
+                animate={{ opacity: [0.95, 0.7, 0] }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.75, ease: 'easeOut' }}
+                className="fixed inset-0 z-50 pointer-events-none"
+                style={{
+                  background:
+                    'radial-gradient(circle, rgba(255,255,255,0.95) 0%, rgba(255,184,0,0.85) 35%, rgba(255,77,31,0.75) 75%, rgba(0,0,0,0.6) 100%)',
+                }}
+              />
+            )}
+          </AnimatePresence>
+
           <motion.div
-            animate={bombExploded ? { x: [-8, 8, -6, 6, 0] } : {}}
-            transition={{ duration: 0.4 }}
-            className="kb-card p-6 sm:p-9 bg-[#111114] text-[#faf6eb] border-border text-center space-y-6"
+            animate={
+              bombFlash === 'explode'
+                ? {
+                    x: [-18, 18, -14, 14, -10, 10, -5, 5, 0],
+                    y: [-12, 14, -10, 10, -6, 6, 0],
+                    rotate: [-3, 3, -2.5, 2.5, -1, 1, 0],
+                  }
+                : bombFlash === 'pass'
+                ? { scale: [1, 1.03, 1] }
+                : bombActive && bombFuse <= 3
+                ? { x: [-3, 3, -3, 3, 0] }
+                : {}
+            }
+            transition={{
+              duration: bombFlash === 'explode' ? 0.55 : bombFlash === 'pass' ? 0.22 : 0.25,
+              repeat: bombActive && bombFuse <= 3 && bombFlash === 'none' ? Infinity : 0,
+            }}
+            className={`kb-card p-6 sm:p-9 bg-[#111114] text-[#faf6eb] border-border text-center space-y-6 relative overflow-hidden ${
+              bombFlash === 'pass'
+                ? 'ring-4 ring-acid'
+                : bombActive && bombFuse <= 3
+                ? 'ring-4 ring-coral'
+                : ''
+            }`}
           >
-            <span className="kb-pill bg-coral text-white border-[#0f0f0f]">
+            {/* Danger pulsing red vignette when fuse <= 3s */}
+            {bombActive && bombFuse <= 3 && (
+              <div
+                className="absolute inset-0 pointer-events-none animate-pulse"
+                style={{
+                  boxShadow: 'inset 0 0 80px rgba(255, 77, 31, 0.55)',
+                }}
+              />
+            )}
+
+            {/* Instant "+1 PASSED!" badge flash */}
+            <AnimatePresence>
+              {bombFlash === 'pass' && (
+                <motion.div
+                  initial={{ opacity: 0, y: 12, scale: 0.8 }}
+                  animate={{ opacity: 1, y: -14, scale: 1.1 }}
+                  exit={{ opacity: 0, y: -30 }}
+                  transition={{ duration: 0.3 }}
+                  className="absolute top-4 right-5 z-20 kb-pill bg-acid text-[#0f0f0f] font-black text-xs"
+                >
+                  ⚡ +1 PASSED!
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            {/* Expanding shockwave ring + 22 flying explosion shards */}
+            <AnimatePresence>
+              {bombExploded && (
+                <div className="absolute inset-0 pointer-events-none flex items-center justify-center overflow-hidden">
+                  <motion.div
+                    initial={{ scale: 0.1, opacity: 0.95 }}
+                    animate={{ scale: 3.4, opacity: 0 }}
+                    transition={{ duration: 0.7, ease: 'easeOut' }}
+                    className="w-40 h-40 rounded-full border-[10px] border-mango"
+                  />
+                  {EXPLOSION_SHARDS.map((s) => (
+                    <motion.span
+                      key={s.id}
+                      initial={{ x: 0, y: 0, scale: 0.3, opacity: 1, rotate: 0 }}
+                      animate={{ x: s.x, y: s.y, scale: [0.6, 1.4, 0.4], opacity: [1, 1, 0], rotate: s.rot }}
+                      transition={{ duration: 0.85, delay: s.delay, ease: 'easeOut' }}
+                      className="absolute text-2xl sm:text-3xl select-none"
+                    >
+                      {s.emoji}
+                    </motion.span>
+                  ))}
+                </div>
+              )}
+            </AnimatePresence>
+
+            <span className="kb-pill bg-coral text-white border-[#0f0f0f] relative z-10">
               <Bomb className="w-3.5 h-3.5" /> Rapid-Fire Hot Potato
             </span>
 
             {!bombActive && !bombExploded ? (
-              <>
+              <div className="relative z-10 space-y-5">
                 <div className="text-6xl animate-float">💣</div>
                 <h2 className="font-display font-black text-3xl sm:text-4xl">
                   Chaos Bomb Party
@@ -802,26 +954,45 @@ export function DiveGameClient() {
                 <button type="button" onClick={startBomb} className="kb-btn kb-btn-shine bg-acid text-[#0f0f0f] border-[#0f0f0f] text-lg px-8 py-3.5">
                   LIGHT THE FUSE 🔥
                 </button>
-              </>
+              </div>
             ) : bombExploded ? (
-              <>
-                <div className="text-6xl">💥</div>
-                <h2 className="font-display font-black text-4xl text-coral">BOOM!</h2>
+              <motion.div
+                initial={{ scale: 0.7, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={{ type: 'spring', stiffness: 320, damping: 18 }}
+                className="relative z-10 space-y-5"
+              >
+                <div className="text-7xl">💥</div>
+                <h2 className="font-display font-black text-5xl text-coral tracking-tight">BOOM!</h2>
                 <p className="font-mono text-lg text-acid font-bold">
                   Survived {bombScore} {bombScore === 1 ? 'round' : 'rounds'}!
                 </p>
-                <button type="button" onClick={startBomb} className="kb-btn bg-acid text-[#0f0f0f] border-[#0f0f0f]">
-                  Play Again →
+                <button type="button" onClick={startBomb} className="kb-btn kb-btn-shine bg-acid text-[#0f0f0f] border-[#0f0f0f] px-7 py-3">
+                  Play Again 🔥 →
                 </button>
-              </>
+              </motion.div>
             ) : (
-              <>
+              <div className="relative z-10 space-y-5">
+                {/* Live burning fuse bar */}
+                <div className="w-full h-3 rounded-full bg-white/10 overflow-hidden border border-white/15">
+                  <motion.div
+                    className={`h-full ${bombFuse <= 3 ? 'bg-coral' : 'bg-acid'}`}
+                    animate={{ width: `${Math.max(4, Math.round((bombFuse / Math.max(1, bombMaxFuse)) * 100))}%` }}
+                    transition={{ duration: 0.35 }}
+                  />
+                </div>
+
                 <div className="flex items-center justify-between font-mono text-xs">
                   <span className="text-acid font-bold">STREAK: {bombScore}</span>
-                  <span className={`font-black text-base ${bombFuse <= 3 ? 'text-coral animate-pulse' : 'text-white'}`}>
+                  <motion.span
+                    animate={bombFuse <= 3 ? { scale: [1, 1.35, 1] } : { scale: 1 }}
+                    transition={{ duration: 0.4, repeat: bombFuse <= 3 ? Infinity : 0 }}
+                    className={`font-black text-lg ${bombFuse <= 3 ? 'text-coral' : 'text-white'}`}
+                  >
                     💣 {bombFuse}s
-                  </span>
+                  </motion.span>
                 </div>
+
                 <h2 className="font-display font-black text-2xl sm:text-3xl leading-snug">
                   {PARTY_BOMB_PROMPTS[bombPromptIdx]}
                 </h2>
@@ -833,7 +1004,7 @@ export function DiveGameClient() {
                     placeholder="Type fast & hit Enter..."
                     className="kb-input text-base font-display font-bold"
                   />
-                  <button type="submit" className="kb-btn bg-acid text-[#0f0f0f] border-[#0f0f0f] px-5">
+                  <button type="submit" className="kb-btn bg-acid text-[#0f0f0f] border-[#0f0f0f] px-5 shrink-0">
                     PASS!
                   </button>
                 </form>
@@ -846,7 +1017,7 @@ export function DiveGameClient() {
                     ))}
                   </div>
                 )}
-              </>
+              </div>
             )}
           </motion.div>
         </div>
