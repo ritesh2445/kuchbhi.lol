@@ -93,6 +93,8 @@ export function WallOfThoughts() {
         goldenVip ? `👑 Pinned as Golden VIP Sticker (${vipPriceLabel} Sandbox)!` : 'Slapped onto the Ajeeb Wall! 🦑',
         'success'
       );
+    } catch {
+      toast('Network error posting thought. Please try again.', 'error');
     } finally {
       setPosting(false);
     }
@@ -217,6 +219,13 @@ export function WallOfThoughts() {
           {[...Array(6)].map((_, i) => (
             <div key={i} className="kb-card h-44 animate-pulse" />
           ))}
+        </div>
+      ) : thoughts.length === 0 ? (
+        <div className="kb-card p-8 bg-surface text-center space-y-2">
+          <p className="font-display font-black text-xl">The Wall is fresh and empty!</p>
+          <p className="text-sm text-muted">
+            Zero fake bot notes here — drop the first real thought above and claim the wall.
+          </p>
         </div>
       ) : (
         <>

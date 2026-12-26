@@ -12,7 +12,9 @@ import {
   getTodayDayKey,
   normalizeDiveAnswer,
   scoreDiveAnswer,
+  type DivePrompt,
 } from '@/lib/dive';
+import { screenContentForSafety } from '@/lib/safety';
 import { assertCsrf, getClientIp, jsonError, jsonOk, ApiError } from '@/lib/http';
 import { enforceRateLimit, RATE_LIMITS } from '@/lib/rate-limit';
 import { newId } from '@/lib/ids';
@@ -26,6 +28,13 @@ const submitAnswerSchema = z.object({
   roundIndex: z.number().int().min(0).max(10).optional(),
 });
 
+const createQuestionSchema = z.object({
+  question: z.string().trim().min(8, 'Question must be at least 8 characters.').max(140),
+  hint: z.string().trim().max(100).optional(),
+  category: z.string().trim().min(2).max(28).optional().default('Community'),
+  authorHandle: z.string().trim().min(2).max(28).optional(),
+});
+
 export async function GET(req: NextRequest) {
   try {
     await ensureMigrated();
@@ -33,7 +42,45 @@ export async function GET(req: NextRequest) {
     const user = await getCurrentUser();
     const packId = req.nextUrl.searchParams.get('pack') || 'daily';
     const dayKey = getTodayDayKey();
-    const prompts = getPromptsForPack(packId, dayKey);
+
+    let prompts: Array<{
+      id: string;
+      packId: string;
+      category: string;
+      question: string;
+      hint: string;
+      timeLimitSec: number;
+      authorHandle?: string;
+    }> = [];
+
+    if (packId === 'community') {
+      const qRes = await db.execute({
+        sql: `SELECT id, category, question, hint, author_handle
+              FROM dive_questions
+              WHERE status = 'active'
+              ORDER BY created_at DESC
+              LIMIT 10`,
+        args: [],
+      });
+      prompts = qRes.rows.map((r) => ({
+        id: String(r.id),
+        packId: 'community',
+        category: String(r.category || 'Community'),
+        question: String(r.question),
+        hint: String(r.hint || 'Type the rarest real answer you can think of!'),
+        timeLimitSec: 30,
+        authorHandle: String(r.author_handle || '@human'),
+      }));
+    } else {
+      prompts = getPromptsForPack(packId, dayKey).map((p) => ({
+        id: p.id,
+        packId: p.packId,
+        category: p.category,
+        question: p.question,
+        hint: p.hint,
+        timeLimitSec: p.timeLimitSec,
+      }));
+    }
 
     let profile: {
       currentStreak: number;
@@ -81,14 +128,7 @@ export async function GET(req: NextRequest) {
       packId,
       packs: DIVE_PACKS,
       buddies: CHAOS_BUDDIES,
-      prompts: prompts.map((p) => ({
-        id: p.id,
-        packId: p.packId,
-        category: p.category,
-        question: p.question,
-        hint: p.hint,
-        timeLimitSec: p.timeLimitSec,
-      })),
+      prompts,
       profile,
       unlockedSkus,
       todayPlaysCount: Number(totalTodayRes.rows[0]?.cnt ?? 0),
@@ -105,13 +145,34 @@ export async function POST(req: NextRequest) {
     enforceRateLimit(`dive:${ip}`, RATE_LIMITS.general);
 
     const data = submitAnswerSchema.parse(await req.json());
-    const prompt = DIVE_PROMPT_BANK.find((p) => p.id === data.promptId);
+    await ensureMigrated();
+    const db = getDb();
+
+    let prompt: DivePrompt | undefined = DIVE_PROMPT_BANK.find((p) => p.id === data.promptId);
+    if (!prompt) {
+      const customRes = await db.execute({
+        sql: `SELECT id, category, question, hint FROM dive_questions WHERE id = ? AND status = 'active' LIMIT 1`,
+        args: [data.promptId],
+      });
+      const r = customRes.rows[0];
+      if (r) {
+        prompt = {
+          id: String(r.id),
+          packId: 'community',
+          category: String(r.category || 'Community'),
+          question: String(r.question),
+          hint: String(r.hint || ''),
+          timeLimitSec: 30,
+          commonAnswers: [],
+          midAnswers: [],
+          rareAnswers: [],
+        };
+      }
+    }
     if (!prompt) {
       throw new ApiError(404, 'PROMPT_NOT_FOUND', 'Dive prompt not found.');
     }
 
-    await ensureMigrated();
-    const db = getDb();
     const user = await getCurrentUser();
     const dayKey = getTodayDayKey();
     const normalized = normalizeDiveAnswer(data.answer);
@@ -215,11 +276,96 @@ export async function POST(req: NextRequest) {
       });
     }
 
+    const newTotal = totalCount + 1;
+    const [topRes, recentRes] = await Promise.all([
+      db.execute({
+        sql: `SELECT normalized_answer, MIN(raw_answer) AS sample, COUNT(*) AS cnt
+              FROM dive_submissions
+              WHERE prompt_id = ?
+              GROUP BY normalized_answer
+              ORDER BY cnt DESC, MAX(created_at) DESC
+              LIMIT 5`,
+        args: [prompt.id],
+      }),
+      db.execute({
+        sql: `SELECT raw_answer, depth_meters, created_at
+              FROM dive_submissions
+              WHERE prompt_id = ?
+              ORDER BY created_at DESC
+              LIMIT 6`,
+        args: [prompt.id],
+      }),
+    ]);
+
+    const realCrowdTop = topRes.rows.map((r) => ({
+      answer: String(r.sample || r.normalized_answer),
+      count: Number(r.cnt ?? 0),
+      percent: Math.max(1, Math.round((Number(r.cnt ?? 0) / newTotal) * 100)),
+    }));
+
+    const recentAnswers = recentRes.rows.map((r) => ({
+      answer: String(r.raw_answer),
+      depthMeters: Number(r.depth_meters ?? 0),
+      createdAt: String(r.created_at),
+    }));
+
     return jsonOk({
       ...scored,
+      crowdTop: realCrowdTop,
+      recentAnswers,
       newlyUnlockedBuddies,
-      crowdTotal: totalCount + 1,
+      crowdTotal: newTotal,
     });
+  } catch (err) {
+    return jsonError(err);
+  }
+}
+
+export async function PUT(req: NextRequest) {
+  try {
+    assertCsrf(req);
+    const ip = getClientIp(req);
+    enforceRateLimit(`dive-q:${ip}`, RATE_LIMITS.message);
+
+    const data = createQuestionSchema.parse(await req.json());
+    const safety = screenContentForSafety(`${data.question} ${data.hint || ''}`);
+    if (!safety.allowed) {
+      throw new ApiError(400, 'POLICY_VIOLATION', 'Keep questions fun and safe — no illegal or harmful content.');
+    }
+
+    await ensureMigrated();
+    const db = getDb();
+    const user = await getCurrentUser();
+    const handle = user
+      ? `@${user.username}`
+      : data.authorHandle
+      ? data.authorHandle.startsWith('@')
+        ? data.authorHandle
+        : `@${data.authorHandle}`
+      : `@human_${Math.floor(100 + Math.random() * 899)}`;
+
+    const id = newId('dq');
+    const nowIso = new Date().toISOString();
+    const hint = data.hint?.trim() || 'Avoid obvious answers — go as weird & rare as possible!';
+
+    await db.execute({
+      sql: `INSERT INTO dive_questions (id, user_id, author_handle, category, question, hint, status, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, 'active', ?)`,
+      args: [id, user?.id ?? null, handle, data.category, data.question, hint, nowIso],
+    });
+
+    return jsonOk(
+      {
+        id,
+        packId: 'community',
+        category: data.category,
+        question: data.question,
+        hint,
+        timeLimitSec: 30,
+        authorHandle: handle,
+      },
+      201
+    );
   } catch (err) {
     return jsonError(err);
   }

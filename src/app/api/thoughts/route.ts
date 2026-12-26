@@ -25,99 +25,9 @@ const reactThoughtSchema = z.object({
   reaction: z.enum(['fire', 'skull', 'squid']),
 });
 
-const STARTER_THOUGHTS = [
-  {
-    id: 'wth_seed_1',
-    authorHandle: '@chai_goblin',
-    body: 'If you pay someone ₹199 to hype you up before an interview like a WWE announcer, is that therapy or capitalism?',
-    moodTag: 'Shower Thought',
-    color: '#C8FF00',
-    fire: 19,
-    skull: 34,
-    squid: 12,
-  },
-  {
-    id: 'wth_seed_2',
-    authorHandle: '@bandra_baddie',
-    body: 'Unpopular opinion: iced filter coffee beats ₹450 fancy matcha every single day of the week.',
-    moodTag: 'Hot Take',
-    color: '#FF2E93',
-    fire: 41,
-    skull: 8,
-    squid: 15,
-  },
-  {
-    id: 'wth_seed_3',
-    authorHandle: '@pigeon_ceo',
-    body: 'I pressed the DO NOT PRESS button 37 times and my phone turned upside down during a Zoom call. 10/10.',
-    moodTag: '2AM Confession',
-    color: '#00D4FF',
-    fire: 27,
-    skull: 52,
-    squid: 29,
-  },
-  {
-    id: 'wth_seed_4',
-    authorHandle: '@midnight_coder',
-    body: 'Someone should post a ₹500 bounty for a stranger to brutally organize their 4,000 phone screenshots.',
-    moodTag: 'Unhinged Idea',
-    color: '#FFB800',
-    fire: 33,
-    skull: 19,
-    squid: 22,
-  },
-  {
-    id: 'wth_seed_5',
-    authorHandle: '@delulu_queen',
-    body: 'Super Baddie Mode + 100% delusion is my entire Q1 business strategy.',
-    moodTag: 'Baddie Energy',
-    color: '#8B5CF6',
-    fire: 48,
-    skull: 14,
-    squid: 31,
-  },
-  {
-    id: 'wth_seed_6',
-    authorHandle: '@samosa_cartel',
-    body: 'The pigeon sitting outside my metro station definitely knows my PIN code.',
-    moodTag: 'Shower Thought',
-    color: '#FF4D1F',
-    fire: 15,
-    skull: 44,
-    squid: 26,
-  },
-];
-
-async function ensureStarterThoughts() {
-  const db = getDb();
-  const cnt = await db.execute({ sql: `SELECT COUNT(*) AS c FROM wall_thoughts`, args: [] });
-  if (Number(cnt.rows[0]?.c ?? 0) > 0) return;
-  const now = Date.now();
-  for (let i = 0; i < STARTER_THOUGHTS.length; i++) {
-    const t = STARTER_THOUGHTS[i]!;
-    await db.execute({
-      sql: `INSERT OR IGNORE INTO wall_thoughts
-            (id, user_id, author_handle, body, mood_tag, color, reactions_fire, reactions_skull, reactions_squid, created_at)
-            VALUES (?, NULL, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      args: [
-        t.id,
-        t.authorHandle,
-        t.body,
-        t.moodTag,
-        t.color,
-        t.fire,
-        t.skull,
-        t.squid,
-        new Date(now - i * 3600_000).toISOString(),
-      ],
-    });
-  }
-}
-
 export async function GET(req: NextRequest) {
   try {
     await ensureMigrated();
-    await ensureStarterThoughts();
     const db = getDb();
     const limit = Math.min(Math.max(Number(req.nextUrl.searchParams.get('limit') || 12), 1), 40);
     const offset = Math.max(Number(req.nextUrl.searchParams.get('offset') || 0), 0);

@@ -373,6 +373,18 @@ export const SCHEMA_STATEMENTS: string[] = [
     updated_at TEXT NOT NULL
   );`,
 
+  `CREATE TABLE IF NOT EXISTS dive_questions (
+    id TEXT PRIMARY KEY,
+    user_id TEXT REFERENCES users(id) ON DELETE SET NULL,
+    author_handle TEXT NOT NULL,
+    category TEXT NOT NULL DEFAULT 'Community',
+    question TEXT NOT NULL,
+    hint TEXT NOT NULL DEFAULT 'Type the rarest real answer you can think of!',
+    status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active','removed')),
+    created_at TEXT NOT NULL
+  );`,
+  `CREATE INDEX IF NOT EXISTS idx_dive_questions_active ON dive_questions(status, created_at DESC);`,
+
   `CREATE TABLE IF NOT EXISTS dive_submissions (
     id TEXT PRIMARY KEY,
     day_key TEXT NOT NULL,

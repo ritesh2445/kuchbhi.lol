@@ -84,6 +84,8 @@ export function LiveBillboard() {
           : 'Billboard order created!',
         'success'
       );
+    } catch {
+      toast('Network error submitting billboard takeover. Please try again.', 'error');
     } finally {
       setSubmitting(false);
     }

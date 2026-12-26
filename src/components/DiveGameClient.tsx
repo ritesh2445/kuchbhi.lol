@@ -34,6 +34,7 @@ interface ClientPrompt {
   question: string;
   hint: string;
   timeLimitSec: number;
+  authorHandle?: string;
 }
 
 interface RoundResult {
@@ -46,7 +47,9 @@ interface RoundResult {
   tierLabel: string;
   tierEmoji: string;
   commentary: string;
-  crowdTop: Array<{ answer: string; percent: number }>;
+  crowdTotal: number;
+  crowdTop: Array<{ answer: string; count?: number; percent: number }>;
+  recentAnswers?: Array<{ answer: string; depthMeters: number; createdAt: string }>;
 }
 
 const LOCAL_STATS_KEY = 'ajeeb_dive_stats_v1';
@@ -96,6 +99,13 @@ export function DiveGameClient() {
   const [finished, setFinished] = useState(false);
   const [copied, setCopied] = useState(false);
 
+  // Ask a real community question state
+  const [askOpen, setAskOpen] = useState(false);
+  const [newQuestion, setNewQuestion] = useState('');
+  const [newHint, setNewHint] = useState('');
+  const [newHandle, setNewHandle] = useState('');
+  const [asking, setAsking] = useState(false);
+
   // Party Bomb state (Krillion Puffer-Party inspired!)
   const [bombActive, setBombActive] = useState(false);
   const [bombExploded, setBombExploded] = useState(false);
@@ -127,7 +137,11 @@ export function DiveGameClient() {
             totalDepth: Math.max(prev.totalDepth, json.data.profile.totalDepthMeters),
           }));
         }
+      } else if (!json.ok) {
+        toast(json.error?.message || 'Could not load dive prompts.', 'error');
       }
+    } catch {
+      toast('Network error loading Dive prompts. Please try again.', 'error');
     } finally {
       setRoundIdx(0);
       setAnswer('');
@@ -137,7 +151,7 @@ export function DiveGameClient() {
       setSecondsLeft(30);
       setLoading(false);
     }
-  }, []);
+  }, [toast]);
 
   useEffect(() => {
     loadPack(selectedPack);
@@ -158,6 +172,7 @@ export function DiveGameClient() {
         tierLabel: 'OUT OF AIR',
         tierEmoji: '🫧',
         commentary: 'Timer ran out! Speed + weirdness wins the abyss.',
+        crowdTotal: 0,
         crowdTop: [],
       });
       return;
@@ -203,7 +218,9 @@ export function DiveGameClient() {
         tierLabel: d.tierLabel,
         tierEmoji: d.tierEmoji,
         commentary: d.commentary,
+        crowdTotal: Number(d.crowdTotal ?? 1),
         crowdTop: d.crowdTop || [],
+        recentAnswers: d.recentAnswers || [],
       };
       setLastResult(result);
       setHistory((prev) => [...prev, result]);
@@ -227,8 +244,46 @@ export function DiveGameClient() {
         }
         return next;
       });
+    } catch {
+      toast('Could not submit answer — check connection and try again.', 'error');
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const submitCommunityQuestion = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newQuestion.trim() || asking) return;
+    setAsking(true);
+    try {
+      const res = await fetch('/api/dive', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          question: newQuestion.trim(),
+          hint: newHint.trim() || undefined,
+          authorHandle: newHandle.trim() || undefined,
+        }),
+      });
+      const json = await res.json();
+      if (!json.ok) {
+        toast(json.error?.message || 'Could not post question.', 'error');
+        return;
+      }
+      play('stamp');
+      toast('Your real question is LIVE in Community Questions! 🦑', 'success');
+      setNewQuestion('');
+      setNewHint('');
+      setAskOpen(false);
+      if (selectedPack === 'community') {
+        await loadPack('community');
+      } else {
+        setSelectedPack('community');
+      }
+    } catch {
+      toast('Network error posting your question.', 'error');
+    } finally {
+      setAsking(false);
     }
   };
 
@@ -389,33 +444,88 @@ export function DiveGameClient() {
 
       {mode === 'dive' ? (
         <>
-          {/* Pack selector pills */}
-          <div className="flex gap-2 overflow-x-auto pb-2 mb-6">
-            {packs.map((p) => {
-              const unlocked = isPackUnlocked(p);
-              const active = selectedPack === p.id;
-              return (
-                <button
-                  key={p.id}
-                  type="button"
-                  onClick={() => {
-                    if (!unlocked) {
-                      toast('Unlock this pack or grab Ajeeb+ Pass below!', 'info');
-                      return;
-                    }
-                    setSelectedPack(p.id);
-                  }}
-                  style={active ? { backgroundColor: p.color } : undefined}
-                  className={`kb-pill shrink-0 py-2 px-3.5 cursor-pointer ${
-                    active ? 'text-[#0f0f0f] shadow-sticker-sm' : 'bg-surface hover:bg-surface-2'
-                  }`}
-                >
-                  {!unlocked && <Lock className="w-3 h-3" />}
-                  {p.name}
-                </button>
-              );
-            })}
+          {/* Pack selector pills + Ask Question CTA */}
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-2 mb-4">
+            <div className="flex gap-2 overflow-x-auto pb-1">
+              {packs.map((p) => {
+                const unlocked = isPackUnlocked(p);
+                const active = selectedPack === p.id;
+                return (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => {
+                      if (!unlocked) {
+                        toast('Unlock this pack or grab Ajeeb+ Pass below!', 'info');
+                        return;
+                      }
+                      setSelectedPack(p.id);
+                    }}
+                    style={active ? { backgroundColor: p.color } : undefined}
+                    className={`kb-pill shrink-0 py-2 px-3.5 cursor-pointer ${
+                      active ? 'text-[#0f0f0f] shadow-sticker-sm' : 'bg-surface hover:bg-surface-2'
+                    }`}
+                  >
+                    {!unlocked && <Lock className="w-3 h-3" />}
+                    {p.name}
+                  </button>
+                );
+              })}
+            </div>
+            <button
+              type="button"
+              onClick={() => setAskOpen((o) => !o)}
+              className="kb-btn bg-ink text-acid text-xs py-2 px-3.5 shrink-0"
+            >
+              <Sparkles className="w-3.5 h-3.5" /> {askOpen ? 'Close Composer' : '+ Ask a Real Question'}
+            </button>
           </div>
+
+          {askOpen && (
+            <form
+              onSubmit={submitCommunityQuestion}
+              className="kb-card bg-surface p-5 mb-6 space-y-3 border-2 border-border"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="font-display font-black text-lg">Ask the Ajeeb Community a Question</h3>
+                <span className="kb-pill bg-cyan text-[#0f0f0f] text-[10px]">100% REAL HUMANS</span>
+              </div>
+              <input
+                type="text"
+                value={newQuestion}
+                onChange={(e) => setNewQuestion(e.target.value)}
+                placeholder="e.g. Name the weirdest thing you've bought at 2 AM..."
+                maxLength={140}
+                required
+                className="kb-input font-display font-bold"
+              />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <input
+                  type="text"
+                  value={newHint}
+                  onChange={(e) => setNewHint(e.target.value)}
+                  placeholder="Optional hint (e.g. Skip food delivery!)"
+                  maxLength={100}
+                  className="kb-input text-sm"
+                />
+                <input
+                  type="text"
+                  value={newHandle}
+                  onChange={(e) => setNewHandle(e.target.value)}
+                  placeholder="Your @handle (optional)"
+                  maxLength={28}
+                  className="kb-input text-sm font-mono"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={asking || newQuestion.trim().length < 8}
+                className="kb-btn bg-acid text-[#0f0f0f] text-sm"
+              >
+                <Send className="w-4 h-4" /> {asking ? 'Publishing...' : 'Publish Live Question'}
+              </button>
+            </form>
+          )}
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             {/* Main Interactive Play Stage */}
@@ -537,20 +647,26 @@ export function DiveGameClient() {
                           </div>
                           <p className="text-sm font-medium">{lastResult.commentary}</p>
 
-                          {lastResult.crowdTop.length > 0 && (
-                            <div className="pt-2 border-t border-border/25">
-                              <p className="text-[11px] font-mono uppercase text-muted mb-1.5">
-                                Most Normie Crowd Guesses:
+                          <div className="pt-2 border-t border-border/25">
+                            {lastResult.crowdTotal <= 1 ? (
+                              <p className="text-[11px] font-mono text-muted">
+                                👑 You&apos;re the first real human to answer this prompt! Share it to see what others guess.
                               </p>
-                              <div className="flex flex-wrap gap-1.5">
-                                {lastResult.crowdTop.map((c) => (
-                                  <span key={c.answer} className="kb-pill bg-surface text-[10px]">
-                                    {c.answer} ({c.percent}%)
-                                  </span>
-                                ))}
-                              </div>
-                            </div>
-                          )}
+                            ) : (
+                              <>
+                                <p className="text-[11px] font-mono uppercase text-muted mb-1.5">
+                                  Live Real Crowd Answers ({lastResult.crowdTotal} total):
+                                </p>
+                                <div className="flex flex-wrap gap-1.5">
+                                  {lastResult.crowdTop.map((c) => (
+                                    <span key={c.answer} className="kb-pill bg-surface text-[10px]">
+                                      {c.answer} ({c.percent}%)
+                                    </span>
+                                  ))}
+                                </div>
+                              </>
+                            )}
+                          </div>
 
                           <button
                             type="button"
@@ -563,7 +679,23 @@ export function DiveGameClient() {
                       )}
                     </AnimatePresence>
                   </div>
-                ) : null}
+                ) : (
+                  <div className="text-center py-10 space-y-4">
+                    <p className="font-display font-black text-2xl">
+                      No community questions posted yet!
+                    </p>
+                    <p className="text-sm text-muted max-w-md mx-auto">
+                      Zero fake bot prompts here. Be the first real human to ask an unhinged question for everyone to answer.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setAskOpen(true)}
+                      className="kb-btn bg-acid text-[#0f0f0f] text-sm"
+                    >
+                      <Sparkles className="w-4 h-4" /> Ask the First Question
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
 

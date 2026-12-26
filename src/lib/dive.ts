@@ -94,6 +94,14 @@ export const DIVE_PACKS: DivePack[] = [
     isPremium: false,
   },
   {
+    id: 'community',
+    name: 'Community Questions',
+    tagline: '100% real questions asked by Ajeeb humans. Drop yours and see what people answer.',
+    badge: 'LIVE HUMANS',
+    color: '#00D4FF',
+    isPremium: false,
+  },
+  {
     id: 'desi-pop',
     name: 'Desi Pop & Bollywood Deep Cuts',
     tagline: 'Obscure 90s villains, cult dialogues, underrated Indie bands & meme lore.',
@@ -338,7 +346,7 @@ export function scoreDiveAnswer(
       tierLabel: 'WIPEOUT',
       tierEmoji: '💨',
       commentary: 'Too short! Give us a real answer to plunge.',
-      crowdTop: prompt.commonAnswers.slice(0, 3).map((a, i) => ({ answer: a, percent: 34 - i * 8 })),
+      crowdTop: [],
     };
   }
 
@@ -407,11 +415,6 @@ export function scoreDiveAnswer(
     commentary = 'Not basic, not feral — right in the middle.';
   }
 
-  const crowdTop = prompt.commonAnswers.slice(0, 3).map((a, i) => ({
-    answer: a,
-    percent: 38 - i * 9,
-  }));
-
   return {
     normalized,
     depthMeters: Math.round(baseDepth),
@@ -420,6 +423,6 @@ export function scoreDiveAnswer(
     tierLabel,
     tierEmoji,
     commentary,
-    crowdTop,
+    crowdTop: [],
   };
 }
