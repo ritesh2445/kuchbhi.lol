@@ -7,7 +7,7 @@ import { screenContentForSafety } from '@/lib/safety';
 import { verifyCsrfOrigin } from '@/lib/http';
 import { checkRateLimit, clearRateLimitsForTests } from '@/lib/rate-limit';
 import { hasMinRole } from '@/lib/auth';
-import { sniffImageMime, signLocalUpload, verifyLocalUploadSignature } from '@/lib/storage';
+import { sniffImageMime, signLocalUpload, verifyLocalUploadSignature, createSignedUpload } from '@/lib/storage';
 import {
   calculateCommission,
   createOrderForTask,
@@ -103,6 +103,37 @@ describe('Safety & Upload Validation', () => {
     expect(verifyLocalUploadSignature('tasks/2026/a.png', 'image/png', 1024, exp, sig)).toBe(true);
     expect(verifyLocalUploadSignature('tasks/../etc/passwd', 'image/png', 1024, exp, sig)).toBe(false);
     expect(verifyLocalUploadSignature('tasks/2026/a.png', 'image/png', 1024, exp - 120, sig)).toBe(false);
+  });
+
+  it('generates HMAC-SHA1 signed ImageKit direct upload params when configured', async () => {
+    const prevPub = process.env.IMAGEKIT_PUBLIC_KEY;
+    const prevPriv = process.env.IMAGEKIT_PRIVATE_KEY;
+    const prevUrl = process.env.IMAGEKIT_URL_ENDPOINT;
+    try {
+      process.env.IMAGEKIT_PUBLIC_KEY = 'public_test_key';
+      process.env.IMAGEKIT_PRIVATE_KEY = 'private_test_key';
+      process.env.IMAGEKIT_URL_ENDPOINT = 'https://ik.imagekit.io/ajeebtest/';
+      const signed = await createSignedUpload({
+        scope: 'tasks',
+        mimeType: 'image/webp',
+        sizeBytes: 90_000,
+      });
+      expect(signed.provider).toBe('imagekit');
+      expect(signed.method).toBe('POST');
+      expect(signed.uploadUrl).toBe('https://upload.imagekit.io/api/v1/files/upload');
+      expect(signed.publicUrl.startsWith('https://ik.imagekit.io/ajeebtest/ajeeb/tasks/')).toBe(true);
+      expect(signed.formFields?.publicKey).toBe('public_test_key');
+      expect(signed.formFields?.signature).toHaveLength(40);
+      expect(signed.formFields?.token).toBeTruthy();
+      expect(signed.formFields?.expire).toBeTruthy();
+    } finally {
+      if (prevPub === undefined) delete process.env.IMAGEKIT_PUBLIC_KEY;
+      else process.env.IMAGEKIT_PUBLIC_KEY = prevPub;
+      if (prevPriv === undefined) delete process.env.IMAGEKIT_PRIVATE_KEY;
+      else process.env.IMAGEKIT_PRIVATE_KEY = prevPriv;
+      if (prevUrl === undefined) delete process.env.IMAGEKIT_URL_ENDPOINT;
+      else process.env.IMAGEKIT_URL_ENDPOINT = prevUrl;
+    }
   });
 });
 

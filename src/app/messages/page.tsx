@@ -115,8 +115,8 @@ function MessagesClient() {
         fd.append('file', file);
         const post = await fetch(signJson.data.uploadUrl, { method: 'POST', body: fd });
         if (!post.ok) return toast('Upload rejected.', 'error');
-        const uploaded = (await post.json()) as { secure_url?: string };
-        if (uploaded.secure_url) finalUrl = uploaded.secure_url;
+        const uploaded = (await post.json()) as { url?: string; secure_url?: string };
+        if (uploaded.url || uploaded.secure_url) finalUrl = (uploaded.url || uploaded.secure_url)!;
       } else {
         const put = await fetch(signJson.data.uploadUrl, {
           method: 'PUT',

@@ -21,11 +21,11 @@ const EXT_BY_MIME: Record<string, string> = {
   'image/gif': 'gif',
 };
 
-export function isCloudinaryConfigured(): boolean {
+export function isImageKitConfigured(): boolean {
   return Boolean(
-    process.env.CLOUDINARY_CLOUD_NAME &&
-      process.env.CLOUDINARY_API_KEY &&
-      process.env.CLOUDINARY_API_SECRET
+    process.env.IMAGEKIT_PUBLIC_KEY &&
+      process.env.IMAGEKIT_PRIVATE_KEY &&
+      process.env.IMAGEKIT_URL_ENDPOINT
   );
 }
 
@@ -69,7 +69,7 @@ export async function createSignedUpload(params: {
   mimeType: string;
   sizeBytes: number;
 }): Promise<{
-  provider: 'cloudinary' | 'r2' | 'local';
+  provider: 'imagekit' | 'r2' | 'local';
   method: 'POST' | 'PUT';
   storageKey: string;
   uploadUrl: string;
@@ -80,29 +80,32 @@ export async function createSignedUpload(params: {
   const storageKey = createStorageKey(params.scope, params.mimeType);
   const expiresInSeconds = 300;
 
-  // 1. Primary zero-credit-card free-tier CDN storage: Cloudinary (25 GB free/mo, auto-WebP/AVIF)
-  if (isCloudinaryConfigured()) {
-    const cloudName = process.env.CLOUDINARY_CLOUD_NAME!;
-    const apiKey = process.env.CLOUDINARY_API_KEY!;
-    const apiSecret = process.env.CLOUDINARY_API_SECRET!;
-    const timestamp = Math.floor(Date.now() / 1000);
-    const folder = `ajeeb/${params.scope}`;
-    const publicId = newId('img');
-    const toSign = `folder=${folder}&public_id=${publicId}&timestamp=${timestamp}${apiSecret}`;
-    const signature = crypto.createHash('sha1').update(toSign).digest('hex');
+  // 1. Primary zero-credit-card free-tier CDN storage: ImageKit (20 GB/mo bandwidth + 3 GB storage, auto-WebP CDN)
+  if (isImageKitConfigured()) {
+    const publicKey = process.env.IMAGEKIT_PUBLIC_KEY!;
+    const privateKey = process.env.IMAGEKIT_PRIVATE_KEY!;
+    const urlEndpoint = process.env.IMAGEKIT_URL_ENDPOINT!.replace(/\/$/, '');
+    const token = crypto.randomUUID();
+    const expire = String(Math.floor(Date.now() / 1000) + expiresInSeconds);
+    const signature = crypto.createHmac('sha1', privateKey).update(token + expire).digest('hex');
+    const ext = EXT_BY_MIME[params.mimeType] || 'webp';
+    const fileName = `${newId('img')}.${ext}`;
+    const folder = `/ajeeb/${params.scope}`;
 
     return {
-      provider: 'cloudinary',
+      provider: 'imagekit',
       method: 'POST',
-      storageKey: `${folder}/${publicId}`,
-      uploadUrl: `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`,
-      publicUrl: `https://res.cloudinary.com/${cloudName}/image/upload/f_auto,q_auto/${folder}/${publicId}`,
+      storageKey: `${folder.slice(1)}/${fileName}`,
+      uploadUrl: 'https://upload.imagekit.io/api/v1/files/upload',
+      publicUrl: `${urlEndpoint}${folder}/${fileName}`,
       formFields: {
-        api_key: apiKey,
-        timestamp: String(timestamp),
-        folder,
-        public_id: publicId,
+        publicKey,
+        token,
+        expire,
         signature,
+        fileName,
+        folder,
+        useUniqueFileName: 'false',
       },
       expiresInSeconds,
     };

@@ -90,8 +90,8 @@ function CreateTaskForm() {
           toast('Could not upload image to CDN.', 'error');
           return;
         }
-        const uploaded = (await postRes.json()) as { secure_url?: string };
-        if (uploaded.secure_url) finalUrl = uploaded.secure_url;
+        const uploaded = (await postRes.json()) as { url?: string; secure_url?: string };
+        if (uploaded.url || uploaded.secure_url) finalUrl = (uploaded.url || uploaded.secure_url)!;
       } else {
         const putRes = await fetch(signJson.data.uploadUrl, {
           method: 'PUT',
