@@ -40,7 +40,8 @@ export function Footer() {
             <li><Link href="/safety" className="hover:text-ink font-medium">Safety & Moderation Policy</Link></li>
             <li><Link href="/terms" className="hover:text-ink font-medium">Terms of Service (18+)</Link></li>
             <li><Link href="/privacy" className="hover:text-ink font-medium">Privacy & Data Retention</Link></li>
-            <li><Link href="/dashboard" className="hover:text-ink font-medium">Report / Support</Link></li>
+            <li><Link href="/refund-policy" className="hover:text-ink font-medium">Refund &amp; Cancellation Policy</Link></li>
+            <li><Link href="/contact" className="hover:text-ink font-medium">Contact &amp; Grievance Support</Link></li>
           </ul>
         </div>
       </div>

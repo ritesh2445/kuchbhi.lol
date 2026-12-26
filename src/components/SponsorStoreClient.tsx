@@ -9,6 +9,7 @@ import { HoloTiltCard } from './MotionFX';
 import { useSound } from './SoundProvider';
 import { useToast } from './ToastProvider';
 import { useCurrency } from './CurrencyProvider';
+import { openRazorpayCheckout } from '@/lib/razorpay-client';
 
 const LOCAL_STATS_KEY = 'ajeeb_dive_stats_v1';
 
@@ -53,22 +54,59 @@ export function SponsorStoreClient() {
         toast(json.error?.message || 'Checkout failed.', 'error');
         return;
       }
-      const next = Array.from(new Set([...ownedSkus, product.sku]));
-      setOwnedSkus(next);
-      try {
-        const raw = localStorage.getItem(LOCAL_STATS_KEY);
-        const parsed = raw ? JSON.parse(raw) : {};
-        localStorage.setItem(LOCAL_STATS_KEY, JSON.stringify({ ...parsed, unlockedSkus: next }));
-      } catch {
-        // ignore
+
+      const markUnlocked = () => {
+        const next = Array.from(new Set([...ownedSkus, product.sku]));
+        setOwnedSkus(next);
+        try {
+          const raw = localStorage.getItem(LOCAL_STATS_KEY);
+          const parsed = raw ? JSON.parse(raw) : {};
+          localStorage.setItem(LOCAL_STATS_KEY, JSON.stringify({ ...parsed, unlockedSkus: next }));
+        } catch {
+          // ignore
+        }
+        play('reveal');
+      };
+
+      if (json.data.razorpayOrderId && json.data.razorpayKeyId) {
+        await openRazorpayCheckout({
+          keyId: json.data.razorpayKeyId,
+          orderId: json.data.razorpayOrderId,
+          amountMinor: json.data.amountMinor,
+          currency: json.data.currency,
+          description: product.name,
+          onSuccess: async (payload) => {
+            const vRes = await fetch('/api/payments/razorpay/verify', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                purchaseId: json.data.purchaseId,
+                razorpayOrderId: payload.razorpay_order_id,
+                razorpayPaymentId: payload.razorpay_payment_id,
+                razorpaySignature: payload.razorpay_signature,
+              }),
+            });
+            const vJson = await vRes.json();
+            if (vJson.ok) {
+              markUnlocked();
+              toast(`${product.name} unlocked! Payment verified 🎉`, 'success');
+            } else {
+              toast(vJson.error?.message || 'Could not verify payment.', 'error');
+            }
+          },
+          onFailure: (msg) => toast(msg, 'error'),
+        });
+      } else {
+        markUnlocked();
+        toast(
+          json.data.sandboxMode
+            ? `${product.name} unlocked in Sandbox mode! 🎉`
+            : `Order created for ${product.name}.`,
+          'success'
+        );
       }
-      play('reveal');
-      toast(
-        json.data.sandboxMode
-          ? `${product.name} unlocked in Sandbox mode! 🎉`
-          : `Order created for ${product.name}.`,
-        'success'
-      );
+    } catch {
+      toast('Network error starting checkout. Please try again.', 'error');
     } finally {
       setBuyingSku(null);
     }

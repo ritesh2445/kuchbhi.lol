@@ -75,6 +75,31 @@ export async function POST(req: NextRequest) {
     const status = provider === 'mock' ? 'paid' : 'pending';
     const currency: SupportedCurrency = data.currency;
     const amountMinor = getProductAmountMinor(product, currency);
+    let razorpayOrderId: string | null = null;
+    let razorpayKeyId: string | null = null;
+
+    if (provider === 'razorpay' && process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET) {
+      const auth = Buffer.from(`${process.env.RAZORPAY_KEY_ID}:${process.env.RAZORPAY_KEY_SECRET}`).toString('base64');
+      const rzpRes = await fetch('https://api.razorpay.com/v1/orders', {
+        method: 'POST',
+        headers: {
+          Authorization: `Basic ${auth}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          amount: amountMinor,
+          currency,
+          receipt: purchaseId,
+          notes: { sku: product.sku, purchaseId, userId: user?.id ?? 'guest' },
+        }),
+      });
+      if (!rzpRes.ok) {
+        throw new ApiError(502, 'PAYMENT_PROVIDER_ERROR', 'Failed to create Razorpay checkout order.');
+      }
+      const order = (await rzpRes.json()) as { id: string };
+      razorpayOrderId = order.id;
+      razorpayKeyId = process.env.RAZORPAY_KEY_ID;
+    }
 
     await db.execute({
       sql: `INSERT INTO store_purchases
@@ -138,6 +163,10 @@ export async function POST(req: NextRequest) {
         sku: product.sku,
         name: product.name,
         status,
+        amountMinor,
+        currency,
+        razorpayOrderId,
+        razorpayKeyId,
         sandboxMode: provider === 'mock',
         expiresAt,
       },
