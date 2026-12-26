@@ -1,10 +1,10 @@
 import { listCategories } from '@/lib/tasks';
-import { jsonError, jsonOk } from '@/lib/http';
+import { jsonError, jsonOkCached } from '@/lib/http';
 
 export async function GET() {
   try {
     const categories = await listCategories(false);
-    return jsonOk({ categories });
+    return jsonOkCached({ categories }, 300, 3600);
   } catch (err) {
     return jsonError(err);
   }

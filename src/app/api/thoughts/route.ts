@@ -4,7 +4,7 @@ import { getDb } from '@/db/client';
 import { ensureMigrated } from '@/db/schema';
 import { getCurrentUser } from '@/lib/auth';
 import { screenContentForSafety } from '@/lib/safety';
-import { ApiError, assertCsrf, getClientIp, jsonError, jsonOk } from '@/lib/http';
+import { ApiError, assertCsrf, getClientIp, jsonError, jsonOk, jsonOkCached } from '@/lib/http';
 import { enforceRateLimit, RATE_LIMITS } from '@/lib/rate-limit';
 import { newId } from '@/lib/ids';
 import { GOLDEN_PIN_PRICES } from '@/lib/store';
@@ -131,7 +131,7 @@ export async function GET(req: NextRequest) {
     ]);
 
     const total = Number(countRes.rows[0]?.cnt ?? 0);
-    return jsonOk({
+    return jsonOkCached({
       thoughts: rowsRes.rows.map((r) => ({
         id: String(r.id),
         authorHandle: String(r.author_handle),
@@ -146,7 +146,7 @@ export async function GET(req: NextRequest) {
       })),
       total,
       hasMore: offset + rowsRes.rows.length < total,
-    });
+    }, 15, 60);
   } catch (err) {
     return jsonError(err);
   }

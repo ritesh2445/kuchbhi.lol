@@ -8,6 +8,7 @@ import { useAuth } from '@/components/AuthProvider';
 import { useToast } from '@/components/ToastProvider';
 import { Avatar } from '@/components/ui/Primitives';
 import { formatRelativeTime } from '@/lib/format';
+import { compressImageForUpload } from '@/lib/image-compress';
 
 interface ConvItem {
   id: string;
@@ -93,10 +94,11 @@ function MessagesClient() {
   };
 
   const uploadAttachment = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file || !activeId) return;
+    const rawFile = e.target.files?.[0];
+    if (!rawFile || !activeId) return;
     setUploading(true);
     try {
+      const file = await compressImageForUpload(rawFile);
       const signRes = await fetch('/api/uploads/sign', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -104,13 +106,26 @@ function MessagesClient() {
       });
       const signJson = await signRes.json();
       if (!signJson.ok) return toast(signJson.error?.message || 'Upload failed.', 'error');
-      const put = await fetch(signJson.data.uploadUrl, {
-        method: 'PUT',
-        headers: { 'Content-Type': file.type },
-        body: file,
-      });
-      if (!put.ok) return toast('Upload rejected.', 'error');
-      await sendMsg(undefined, signJson.data.publicUrl, file.type);
+      let finalUrl = signJson.data.publicUrl as string;
+      if (signJson.data.method === 'POST' && signJson.data.formFields) {
+        const fd = new FormData();
+        for (const [k, v] of Object.entries(signJson.data.formFields as Record<string, string>)) {
+          fd.append(k, v);
+        }
+        fd.append('file', file);
+        const post = await fetch(signJson.data.uploadUrl, { method: 'POST', body: fd });
+        if (!post.ok) return toast('Upload rejected.', 'error');
+        const uploaded = (await post.json()) as { secure_url?: string };
+        if (uploaded.secure_url) finalUrl = uploaded.secure_url;
+      } else {
+        const put = await fetch(signJson.data.uploadUrl, {
+          method: 'PUT',
+          headers: { 'Content-Type': file.type },
+          body: file,
+        });
+        if (!put.ok) return toast('Upload rejected.', 'error');
+      }
+      await sendMsg(undefined, finalUrl, file.type);
     } finally {
       setUploading(false);
       e.target.value = '';

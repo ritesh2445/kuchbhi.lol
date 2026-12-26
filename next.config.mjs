@@ -3,6 +3,7 @@ const nextConfig = {
   images: {
     unoptimized: true,
     remotePatterns: [
+      { protocol: 'https', hostname: 'res.cloudinary.com' },
       { protocol: 'https', hostname: '**.r2.dev' },
       { protocol: 'https', hostname: '**.r2.cloudflarestorage.com' },
       { protocol: 'https', hostname: 'ajeeb.lol' },
@@ -30,7 +31,7 @@ const nextConfig = {
               "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
               "img-src 'self' data: blob: https:",
               "font-src 'self' https://fonts.gstatic.com data:",
-              "connect-src 'self' https://api.razorpay.com https://api.stripe.com https://*.r2.cloudflarestorage.com",
+              "connect-src 'self' https://api.razorpay.com https://api.stripe.com https://api.cloudinary.com https://*.r2.cloudflarestorage.com",
               "frame-src 'self' https://api.razorpay.com https://js.stripe.com",
               "object-src 'none'",
               "base-uri 'self'",

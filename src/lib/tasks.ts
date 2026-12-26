@@ -59,7 +59,25 @@ export interface TaskFilterParams {
   offset?: number;
 }
 
+let categoriesCache: {
+  at: number;
+  data: Array<{
+    id: string;
+    slug: string;
+    name: string;
+    description: string;
+    icon: string;
+    color: string;
+    isSensitiveOptIn: boolean;
+    isActive: boolean;
+    sortOrder: number;
+  }>;
+} | null = null;
+
 export async function listCategories(includeInactive = false) {
+  if (!includeInactive && categoriesCache && Date.now() - categoriesCache.at < 60_000) {
+    return categoriesCache.data;
+  }
   await ensureMigrated();
   const db = getDb();
   const res = await db.execute(
@@ -67,7 +85,7 @@ export async function listCategories(includeInactive = false) {
       ? `SELECT * FROM task_categories ORDER BY sort_order ASC, name ASC`
       : `SELECT * FROM task_categories WHERE is_active = 1 ORDER BY sort_order ASC, name ASC`
   );
-  return res.rows.map((r) => ({
+  const mapped = res.rows.map((r) => ({
     id: String(r.id),
     slug: String(r.slug),
     name: String(r.name),
@@ -78,6 +96,10 @@ export async function listCategories(includeInactive = false) {
     isActive: Number(r.is_active) === 1,
     sortOrder: Number(r.sort_order ?? 0),
   }));
+  if (!includeInactive) {
+    categoriesCache = { at: Date.now(), data: mapped };
+  }
+  return mapped;
 }
 
 function mapTaskRow(r: Record<string, unknown>): TaskCardItem {

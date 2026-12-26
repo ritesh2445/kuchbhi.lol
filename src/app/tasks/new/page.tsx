@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { Upload, Plus, ShieldCheck, Clock, X } from 'lucide-react';
 import { useAuth } from '@/components/AuthProvider';
 import { useToast } from '@/components/ToastProvider';
+import { compressImageForUpload } from '@/lib/image-compress';
 
 interface CategoryItem {
   id: string;
@@ -57,14 +58,15 @@ function CreateTaskForm() {
   }, [categoryId]);
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+    const rawFile = e.target.files?.[0];
+    if (!rawFile) return;
     if (media.length >= 4) {
       toast('Max 4 images per task.', 'error');
       return;
     }
     setUploading(true);
     try {
+      const file = await compressImageForUpload(rawFile);
       const signRes = await fetch('/api/uploads/sign', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -75,25 +77,43 @@ function CreateTaskForm() {
         toast(signJson.error?.message || 'Upload failed.', 'error');
         return;
       }
-      const putRes = await fetch(signJson.data.uploadUrl, {
-        method: 'PUT',
-        headers: { 'Content-Type': file.type },
-        body: file,
-      });
-      if (!putRes.ok) {
-        toast('Could not store image. Check size (<5MB) and type.', 'error');
-        return;
+
+      let finalUrl = signJson.data.publicUrl as string;
+      if (signJson.data.method === 'POST' && signJson.data.formFields) {
+        const fd = new FormData();
+        for (const [k, v] of Object.entries(signJson.data.formFields as Record<string, string>)) {
+          fd.append(k, v);
+        }
+        fd.append('file', file);
+        const postRes = await fetch(signJson.data.uploadUrl, { method: 'POST', body: fd });
+        if (!postRes.ok) {
+          toast('Could not upload image to CDN.', 'error');
+          return;
+        }
+        const uploaded = (await postRes.json()) as { secure_url?: string };
+        if (uploaded.secure_url) finalUrl = uploaded.secure_url;
+      } else {
+        const putRes = await fetch(signJson.data.uploadUrl, {
+          method: 'PUT',
+          headers: { 'Content-Type': file.type },
+          body: file,
+        });
+        if (!putRes.ok) {
+          toast('Could not store image. Check size (<5MB) and type.', 'error');
+          return;
+        }
       }
+
       setMedia((prev) => [
         ...prev,
         {
           storageKey: signJson.data.storageKey,
-          publicUrl: signJson.data.publicUrl,
+          publicUrl: finalUrl,
           mimeType: file.type,
           sizeBytes: file.size,
         },
       ]);
-      toast('Image pinned!', 'success');
+      toast('Compressed & pinned!', 'success');
     } finally {
       setUploading(false);
       e.target.value = '';

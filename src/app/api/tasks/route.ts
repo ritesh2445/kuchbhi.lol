@@ -6,7 +6,7 @@ import { queryActiveTasks } from '@/lib/tasks';
 import { taskCreateSchema } from '@/lib/validation';
 import { computePublicExpiresAt } from '@/lib/lifecycle';
 import { screenContentForSafety } from '@/lib/safety';
-import { ApiError, assertCsrf, getClientIp, jsonError, jsonOk } from '@/lib/http';
+import { ApiError, assertCsrf, getClientIp, jsonError, jsonOk, jsonOkCached } from '@/lib/http';
 import { enforceRateLimit, RATE_LIMITS } from '@/lib/rate-limit';
 import { newId } from '@/lib/ids';
 import { logAudit } from '@/lib/audit';
@@ -36,7 +36,7 @@ export async function GET(req: NextRequest) {
       offset: sp.get('offset') ? Number(sp.get('offset')) : 0,
     });
 
-    return jsonOk(data);
+    return viewer ? jsonOk(data) : jsonOkCached(data, 20, 120);
   } catch (err) {
     return jsonError(err);
   }

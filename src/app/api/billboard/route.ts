@@ -5,7 +5,7 @@ import { ensureMigrated } from '@/db/schema';
 import { getCurrentUser } from '@/lib/auth';
 import { screenContentForSafety } from '@/lib/safety';
 import { getActivePaymentProviderName } from '@/lib/payments';
-import { ApiError, assertCsrf, getClientIp, jsonError, jsonOk } from '@/lib/http';
+import { ApiError, assertCsrf, getClientIp, jsonError, jsonOk, jsonOkCached } from '@/lib/http';
 import { enforceRateLimit, RATE_LIMITS } from '@/lib/rate-limit';
 import { newId } from '@/lib/ids';
 import { logAudit } from '@/lib/audit';
@@ -37,7 +37,7 @@ export async function GET() {
       args: [nowIso],
     });
 
-    return jsonOk({
+    return jsonOkCached({
       prices: BILLBOARD_PRICES,
       sandboxMode: getActivePaymentProviderName() === 'mock',
       shoutouts: res.rows.map((r) => ({
@@ -50,7 +50,7 @@ export async function GET() {
         expiresAt: String(r.expires_at),
         createdAt: String(r.created_at),
       })),
-    });
+    }, 15, 60);
   } catch (err) {
     return jsonError(err);
   }

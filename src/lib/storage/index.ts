@@ -1,5 +1,6 @@
 import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
+import crypto from 'node:crypto';
 import path from 'node:path';
 import { hmacSha256Hex, safeCompareHex } from '../crypto';
 import { newId } from '../ids';
@@ -19,6 +20,14 @@ const EXT_BY_MIME: Record<string, string> = {
   'image/webp': 'webp',
   'image/gif': 'gif',
 };
+
+export function isCloudinaryConfigured(): boolean {
+  return Boolean(
+    process.env.CLOUDINARY_CLOUD_NAME &&
+      process.env.CLOUDINARY_API_KEY &&
+      process.env.CLOUDINARY_API_SECRET
+  );
+}
 
 export function isR2Configured(): boolean {
   return Boolean(
@@ -60,15 +69,46 @@ export async function createSignedUpload(params: {
   mimeType: string;
   sizeBytes: number;
 }): Promise<{
-  provider: 'r2' | 'local';
+  provider: 'cloudinary' | 'r2' | 'local';
+  method: 'POST' | 'PUT';
   storageKey: string;
   uploadUrl: string;
   publicUrl: string;
+  formFields?: Record<string, string>;
   expiresInSeconds: number;
 }> {
   const storageKey = createStorageKey(params.scope, params.mimeType);
   const expiresInSeconds = 300;
 
+  // 1. Primary zero-credit-card free-tier CDN storage: Cloudinary (25 GB free/mo, auto-WebP/AVIF)
+  if (isCloudinaryConfigured()) {
+    const cloudName = process.env.CLOUDINARY_CLOUD_NAME!;
+    const apiKey = process.env.CLOUDINARY_API_KEY!;
+    const apiSecret = process.env.CLOUDINARY_API_SECRET!;
+    const timestamp = Math.floor(Date.now() / 1000);
+    const folder = `ajeeb/${params.scope}`;
+    const publicId = newId('img');
+    const toSign = `folder=${folder}&public_id=${publicId}&timestamp=${timestamp}${apiSecret}`;
+    const signature = crypto.createHash('sha1').update(toSign).digest('hex');
+
+    return {
+      provider: 'cloudinary',
+      method: 'POST',
+      storageKey: `${folder}/${publicId}`,
+      uploadUrl: `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`,
+      publicUrl: `https://res.cloudinary.com/${cloudName}/image/upload/f_auto,q_auto/${folder}/${publicId}`,
+      formFields: {
+        api_key: apiKey,
+        timestamp: String(timestamp),
+        folder,
+        public_id: publicId,
+        signature,
+      },
+      expiresInSeconds,
+    };
+  }
+
+  // 2. Optional Cloudflare R2 S3-compatible signed PUT
   if (isR2Configured()) {
     const client = new S3Client({
       region: 'auto',
@@ -87,10 +127,10 @@ export async function createSignedUpload(params: {
     const uploadUrl = await getSignedUrl(client, cmd, { expiresIn: expiresInSeconds });
     const base = (process.env.R2_PUBLIC_BASE_URL || '').replace(/\/$/, '');
     const publicUrl = base ? `${base}/${storageKey}` : uploadUrl.split('?')[0]!;
-    return { provider: 'r2', storageKey, uploadUrl, publicUrl, expiresInSeconds };
+    return { provider: 'r2', method: 'PUT', storageKey, uploadUrl, publicUrl, expiresInSeconds };
   }
 
-  // Safe local disk signed-upload adapter (dev/testing fallback)
+  // 3. Safe local disk signed-upload adapter (dev/testing fallback)
   const exp = Math.floor(Date.now() / 1000) + expiresInSeconds;
   const sig = signLocalUpload(storageKey, params.mimeType, MAX_UPLOAD_BYTES, exp);
   const qs = new URLSearchParams({
@@ -102,6 +142,7 @@ export async function createSignedUpload(params: {
   });
   return {
     provider: 'local',
+    method: 'PUT',
     storageKey,
     uploadUrl: `/api/uploads/local?${qs.toString()}`,
     publicUrl: `/api/uploads/file/${storageKey}`,
