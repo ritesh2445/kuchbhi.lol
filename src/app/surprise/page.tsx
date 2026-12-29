@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
   title: 'Surprise Me — Random Cash Bounties & Chaos Dares',
   description:
-    'Spin the Ajeeb.lol Mystery Box to pull a random paid bounty (₹199+), weird dare, or free challenge. Great for daily Reels & Shorts.',
+    'Spin the Ajeeb.lol Mystery Box to pull a random 7-day challenge, weird dare, or spontaneous side quest.',
   alternates: { canonical: '/surprise' },
   openGraph: {
     title: 'Surprise Me — Random Cash Bounties & Chaos Dares | Ajeeb.lol',

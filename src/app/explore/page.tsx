@@ -8,12 +8,12 @@ export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
   title: 'Explore Live 7-Day Bounties & Gigs',
   description:
-    'Browse trending paid bounties (₹199+), weird dares, creative roasts, and free challenges disappearing in 7 days on Ajeeb.lol.',
+    'Browse trending 7-day challenges, weird dares, creative roasts, and spontaneous meetups on Ajeeb.lol.',
   alternates: { canonical: '/explore' },
   openGraph: {
     title: 'Explore Live 7-Day Bounties & Gigs | Ajeeb.lol',
     description:
-      'Live cash bounties from ₹199 and weird free challenges across India. Every drop expires in 7 days.',
+      'Live weird challenges, dares, and spontaneous drops across the internet. Every drop expires in 7 days.',
     url: '/explore',
   },
 };

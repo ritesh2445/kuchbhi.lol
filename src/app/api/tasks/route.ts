@@ -75,7 +75,8 @@ export async function POST(req: NextRequest) {
     const taskId = newId('tsk');
     const publishedAt = data.status === 'active' ? nowIso : null;
     const expiresAt = data.status === 'active' ? computePublicExpiresAt(now, data.deadlineAt) : null;
-    const rewardMinor = data.taskType === 'paid' ? Math.round((data.rewardAmountMajor || 0) * 100) : 0;
+    // Direct-to-brand model: all community drops are free to join (monetized via boosts, passes & billboard)
+    const rewardMinor = 0;
     const consentRequired = Number(cat.is_sensitive_opt_in) === 1 || data.consentRequired ? 1 : 0;
 
     await db.execute({
@@ -84,7 +85,7 @@ export async function POST(req: NextRequest) {
              task_type, reward_amount_minor, currency, location_mode, city, region, country,
              visibility, consent_required, age_gate_18_plus, status, is_featured, is_demo_seed,
              deadline_at, published_at, expires_at, created_at, updated_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, 0, 0, ?, ?, ?, ?, ?)`,
+            VALUES (?, ?, ?, ?, ?, ?, 'free', ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, 0, 0, ?, ?, ?, ?, ?)`,
       args: [
         taskId,
         user.id,
@@ -92,7 +93,6 @@ export async function POST(req: NextRequest) {
         data.title,
         data.description,
         data.completionRequirements,
-        data.taskType,
         rewardMinor,
         data.currency,
         data.locationMode,

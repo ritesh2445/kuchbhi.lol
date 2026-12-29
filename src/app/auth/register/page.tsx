@@ -87,7 +87,7 @@ export default function RegisterPage() {
         <span className="kb-pill bg-coral text-white mb-3 rotate-1">Adults 18+ Only</span>
         <h1 className="font-display font-black text-3xl tracking-tight mb-2">Join Ajeeb</h1>
         <p className="text-sm text-muted mb-6">
-          Post wild tasks, earn money, meet cool humans, never scroll in vain.
+          Post wild 7-day drops, play Daily Dive, meet cool humans, never scroll in vain.
         </p>
 
         {error && (

@@ -36,12 +36,11 @@ export default function RefundPolicyPage() {
         </section>
 
         <section className="space-y-2">
-          <h2 className="font-display font-black text-lg">2. Paid Marketplace Tasks &amp; Cancellations</h2>
+          <h2 className="font-display font-black text-lg">2. Community Challenges &amp; Direct Billing</h2>
           <p>
-            Task creators may cancel an unassigned task at any time. Once an applicant is accepted and payment
-            is recorded via verified payment provider webhooks, cancellations or disputes are reviewed by our
-            moderation team based on task completion evidence. Platform commission fees are clearly disclosed
-            before checkout. Ajeeb does not claim or operate regulated escrow accounts.
+            All community tasks and dares on Ajeeb.lol are free to join for XP, badges, and leaderboard clout.
+            Paid upgrades (boosts, billboard takeovers, VIP wall pins, and Ajeeb+ Pass) are billed directly by
+            Ajeeb.lol for instant digital delivery. Ajeeb does not pay out cash to users or hold peer-to-peer escrow funds.
           </p>
         </section>
 

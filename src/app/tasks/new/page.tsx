@@ -6,7 +6,10 @@ import Link from 'next/link';
 import { Upload, Plus, ShieldCheck, Clock, X } from 'lucide-react';
 import { useAuth } from '@/components/AuthProvider';
 import { useToast } from '@/components/ToastProvider';
+import { useCurrency } from '@/components/CurrencyProvider';
 import { compressImageForUpload } from '@/lib/image-compress';
+import { STORE_PRODUCTS } from '@/lib/store';
+import { openRazorpayCheckout } from '@/lib/razorpay-client';
 
 interface CategoryItem {
   id: string;
@@ -27,15 +30,14 @@ function CreateTaskForm() {
   const sp = useSearchParams();
   const { user, loading: authLoading } = useAuth();
   const { toast } = useToast();
+  const { currency, formatPrice } = useCurrency();
 
   const [categories, setCategories] = useState<CategoryItem[]>([]);
   const [title, setTitle] = useState(sp.get('title') || '');
   const [description, setDescription] = useState(sp.get('description') || '');
   const [completionRequirements, setCompletionRequirements] = useState('');
   const [categoryId, setCategoryId] = useState('');
-  const [taskType, setTaskType] = useState<'paid' | 'free'>('paid');
-  const [rewardAmountMajor, setRewardAmountMajor] = useState('500');
-  const [currency, setCurrency] = useState<'INR' | 'USD' | 'EUR' | 'GBP'>('INR');
+  const [boostSku, setBoostSku] = useState<string>('none');
   const [locationMode, setLocationMode] = useState<'remote' | 'in_person' | 'hybrid'>('remote');
   const [city, setCity] = useState('');
   const [region, setRegion] = useState('');
@@ -133,8 +135,8 @@ function CreateTaskForm() {
           description,
           completionRequirements,
           categoryId,
-          taskType,
-          rewardAmountMajor: taskType === 'paid' ? Number(rewardAmountMajor) : 0,
+          taskType: 'free',
+          rewardAmountMajor: 0,
           currency,
           locationMode,
           city,
@@ -151,6 +153,47 @@ function CreateTaskForm() {
         setError(json.error?.message || 'Please check the form fields.');
         return;
       }
+
+      const createdTaskId = String(json.data.id);
+
+      // Optional paid visibility boost — 100% revenue goes directly to Ajeeb.lol
+      if (boostSku !== 'none') {
+        const boostRes = await fetch('/api/store/checkout', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ sku: boostSku, currency, taskId: createdTaskId }),
+        });
+        const boostJson = await boostRes.json();
+        if (boostJson.ok && boostJson.data.razorpayOrderId && boostJson.data.razorpayKeyId) {
+          await openRazorpayCheckout({
+            keyId: boostJson.data.razorpayKeyId,
+            orderId: boostJson.data.razorpayOrderId,
+            amountMinor: boostJson.data.amountMinor,
+            currency: boostJson.data.currency,
+            description: boostJson.data.name,
+            onSuccess: async (payload) => {
+              await fetch('/api/payments/razorpay/verify', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  purchaseId: boostJson.data.purchaseId,
+                  razorpayOrderId: payload.razorpay_order_id,
+                  razorpayPaymentId: payload.razorpay_payment_id,
+                  razorpaySignature: payload.razorpay_signature,
+                }),
+              });
+              toast('Drop published & boosted live! 🔥', 'success');
+              router.push(`/tasks/${createdTaskId}`);
+            },
+            onFailure: (msg) => {
+              toast(msg, 'error');
+              router.push(`/tasks/${createdTaskId}`);
+            },
+          });
+          return;
+        }
+      }
+
       try {
         const prev = JSON.parse(localStorage.getItem('kb_quest_stamps') || '{}');
         localStorage.setItem('kb_quest_stamps', JSON.stringify({ ...prev, create: true }));
@@ -158,8 +201,11 @@ function CreateTaskForm() {
       } catch {
         // ignore
       }
-      toast('Drop is live for 7 days! 🎉', 'success');
-      router.push(`/tasks/${json.data.id}`);
+      toast(
+        boostSku !== 'none' ? 'Drop is live & boosted for 7 days! 🔥' : 'Drop is live for 7 days! 🎉',
+        'success'
+      );
+      router.push(`/tasks/${createdTaskId}`);
     } catch {
       setError('Network error while publishing task.');
     } finally {
@@ -296,60 +342,37 @@ function CreateTaskForm() {
           </div>
         </div>
 
-        {/* Paid vs Free toggle */}
+        {/* Optional Direct-to-Brand Visibility Boost */}
         <div>
-          <span className="kb-label">Reward Type</span>
-          <div className="grid grid-cols-2 gap-3 mb-3">
+          <span className="kb-label">Drop Visibility (100% Free to Post — Boost Optional)</span>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <button
               type="button"
-              onClick={() => setTaskType('paid')}
-              className={`kb-btn text-sm ${taskType === 'paid' ? 'bg-acid text-[#0f0f0f]' : 'bg-paper'}`}
+              onClick={() => setBoostSku('none')}
+              className={`kb-btn text-left justify-between text-xs sm:text-sm ${
+                boostSku === 'none' ? 'bg-acid text-[#0f0f0f] border-[#0f0f0f]' : 'bg-paper text-ink'
+              }`}
             >
-              Paid Task (Offer Money)
+              <span>Standard 7-Day Drop</span>
+              <span className="font-mono font-black">FREE</span>
             </button>
-            <button
-              type="button"
-              onClick={() => setTaskType('free')}
-              className={`kb-btn text-sm ${taskType === 'free' ? 'bg-sky text-[#0f0f0f]' : 'bg-paper'}`}
-            >
-              Free Challenge / Hangout
-            </button>
-          </div>
-
-          {taskType === 'paid' && (
-            <div className="grid grid-cols-3 gap-3">
-              <div className="col-span-2">
-                <input
-                  type="number"
-                  min={currency === 'INR' ? 199 : 1}
-                  max={500000}
-                  value={rewardAmountMajor}
-                  onChange={(e) => setRewardAmountMajor(e.target.value)}
-                  className="kb-input font-mono font-bold"
-                  placeholder={currency === 'INR' ? 'Min ₹199' : 'Amount'}
-                  required
-                />
-              </div>
-              <select
-                value={currency}
-                onChange={(e) => setCurrency(e.target.value as 'INR' | 'USD' | 'EUR' | 'GBP')}
-                className="kb-input font-mono font-bold"
+            {STORE_PRODUCTS.filter((p) => p.sku.startsWith('boost_')).map((p) => (
+              <button
+                key={p.sku}
+                type="button"
+                onClick={() => setBoostSku(p.sku)}
+                className={`kb-btn text-left justify-between text-xs sm:text-sm ${
+                  boostSku === p.sku ? 'bg-coral text-white border-[#0f0f0f]' : 'bg-paper text-ink'
+                }`}
               >
-                <option value="INR">INR (₹)</option>
-                <option value="USD">USD ($)</option>
-                <option value="EUR">EUR (€)</option>
-                <option value="GBP">GBP (£)</option>
-              </select>
-            </div>
-          )}
-          {taskType === 'paid' && (
-            <p className="text-xs font-mono text-muted mt-1.5">
-              Min ₹199 for INR bounties · 15% platform fee on payouts (verified webhooks, no fake escrow claims). Want pinned placement?{' '}
-              <Link href="/sponsor" className="underline font-bold text-coral">
-                Boost your drop from ₹99 →
-              </Link>
-            </p>
-          )}
+                <span className="truncate">{p.name}</span>
+                <span className="font-mono font-black shrink-0">{formatPrice(p.prices)}</span>
+              </button>
+            ))}
+          </div>
+          <p className="text-xs font-mono text-muted mt-1.5">
+            Community challenges are free to join for XP &amp; clout — boosts pin your drop at the top of Ajeeb.lol instantly.
+          </p>
         </div>
 
         <div>

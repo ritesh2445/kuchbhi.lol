@@ -121,8 +121,8 @@ export default function AdminPage() {
           <div className="kb-card p-5 bg-surface"><p className="font-mono text-xs text-muted">Expired Tasks</p><p className="font-display font-black text-3xl">{overview.expiredTasks}</p></div>
           <div className="kb-card p-5 bg-coral text-white"><p className="font-mono text-xs">Open Reports</p><p className="font-display font-black text-3xl">{overview.openReports}</p></div>
           <div className="kb-card p-5 bg-surface"><p className="font-mono text-xs text-muted">Total Transactions</p><p className="font-display font-black text-3xl">{overview.totalTransactions}</p></div>
-          <div className="kb-card p-5 bg-sky text-[#0f0f0f]"><p className="font-mono text-xs">GMV</p><p className="font-display font-black text-3xl">{formatMoney(overview.gmvMinor || 0, 'INR')}</p></div>
-          <div className="kb-card p-5 bg-surface"><p className="font-mono text-xs text-muted">Commission Revenue</p><p className="font-display font-black text-3xl">{formatMoney(overview.commissionRevenueMinor || 0, 'INR')}</p></div>
+          <div className="kb-card p-5 bg-sky text-[#0f0f0f]"><p className="font-mono text-xs">Total Orders</p><p className="font-display font-black text-3xl">{overview.totalTransactions || 0}</p></div>
+          <div className="kb-card p-5 bg-surface"><p className="font-mono text-xs text-muted">100% Brand Revenue</p><p className="font-display font-black text-3xl">{formatMoney(overview.brandRevenueMinor || overview.commissionRevenueMinor || 0, 'INR')}</p></div>
         </div>
       )}
 

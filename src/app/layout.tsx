@@ -38,7 +38,7 @@ export const metadata: Metadata = {
     template: '%s | Ajeeb.lol',
   },
   description:
-    "Post crazy, funny, or useful bounties starting at ₹199. Pay someone to pull it off, claim cash tasks, spin Surprise Me, or sponsor a 7-day viral challenge. Every drop vanishes in 7 days.",
+    'Life is boring. Ajeeb isn\'t. Drop wild 7-day challenges, play Daily Ajeeb Dive, hijack the Live Billboard, or spin Surprise Me.',
   keywords: [
     'Ajeeb',
     'ajeeb.lol',
@@ -49,7 +49,7 @@ export const metadata: Metadata = {
     'micro tasks India',
     'sponsored challenge Reels',
     'surprise me challenges',
-    'earn money online India Gen Z',
+    'viral challenges Gen Z',
   ],
   authors: [{ name: 'Ajeeb', url: appUrl }],
   creator: 'Ajeeb',
@@ -57,7 +57,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Ajeeb — India's 7-Day Chaotic Bounty Board",
     description:
-      'Post a wild task from ₹199, earn cash for pulling off bounties, or spin the Surprise Me box. Every public drop lives for 7 days.',
+      'Drop wild 7-day challenges, hijack the Live Billboard, play Daily Ajeeb Dive, or spin Surprise Me.',
     url: appUrl,
     siteName: 'Ajeeb.lol',
     locale: 'en_IN',
@@ -66,7 +66,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: "Ajeeb — India's 7-Day Chaotic Bounty Board",
-    description: 'Post weird gigs from ₹199, claim cash bounties, or spin Surprise Me. Built for Reels & Shorts.',
+    description: 'Drop wild 7-day challenges, play Daily Ajeeb Dive, hijack the Live Billboard, or spin Surprise Me.',
   },
   alternates: { canonical: '/' },
   robots: { index: true, follow: true },

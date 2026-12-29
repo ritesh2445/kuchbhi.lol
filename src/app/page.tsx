@@ -115,7 +115,7 @@ export default async function HomePage() {
             </h1>
 
             <p className="text-base sm:text-lg md:text-xl font-medium text-ink/85 max-w-xl mb-6 sm:mb-8 leading-snug">
-              Post a crazy, funny, or useful task starting at <strong className="text-ink">₹199</strong>, plunge into the <strong>Daily Ajeeb Dive</strong> rarity game, or spin the mystery box. Every drop vanishes in 7 days.
+              Drop wild 7-day challenges, hijack the <strong className="text-ink">Live Billboard</strong>, plunge into the <strong>Daily Ajeeb Dive</strong> rarity game, or spin the mystery box. Every drop vanishes in 7 days.
             </p>
 
             {/* Primary CTA cluster with magnetic spring pull + hand-drawn arrow */}
@@ -163,9 +163,9 @@ export default async function HomePage() {
               </div>
               <div className="kb-card p-2.5 sm:p-3 bg-acid text-[#0f0f0f] sm:rotate-1 min-w-0">
                 <p className="font-mono font-black text-base sm:text-xl md:text-2xl leading-none truncate">
-                  {rewardPoolMinor > 0 ? formatMoney(rewardPoolMinor, 'INR') : '₹0'}
+                  #{getDailyIssueNumber()}
                 </p>
-                <p className="font-mono text-[9px] sm:text-[10px] uppercase tracking-wider opacity-80 mt-1 truncate">Open Pool</p>
+                <p className="font-mono text-[9px] sm:text-[10px] uppercase tracking-wider opacity-80 mt-1 truncate">Daily Dive</p>
               </div>
               <div className="kb-card p-2.5 sm:p-3 bg-sky text-[#0f0f0f] sm:-rotate-1 min-w-0">
                 <p className="font-mono font-black text-base sm:text-xl md:text-2xl leading-none truncate">{activeHumansCount}</p>

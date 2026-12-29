@@ -81,7 +81,7 @@ export default function OpenGraphImage() {
             India&apos;s 7-Day Chaotic Bounty Board.
           </div>
           <div style={{ fontSize: '30px', color: '#c8ff00', fontWeight: 700, display: 'flex' }}>
-            Post weird gigs from ₹199 · Claim cash · Spin Surprise Me
+            Drop wild 7-day challenges · Play Daily Dive · Hijack the Live Billboard
           </div>
         </div>
 
