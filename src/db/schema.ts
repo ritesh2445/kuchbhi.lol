@@ -489,6 +489,70 @@ export const SCHEMA_STATEMENTS: string[] = [
     created_at TEXT NOT NULL
   );`,
   `CREATE INDEX IF NOT EXISTS idx_memes_feed ON memes(is_crowned DESC, votes_fire DESC, created_at DESC);`,
+
+  `CREATE TABLE IF NOT EXISTS social_posts (
+    id TEXT PRIMARY KEY,
+    user_id TEXT REFERENCES users(id) ON DELETE SET NULL,
+    author_handle TEXT NOT NULL,
+    is_anonymous INTEGER NOT NULL DEFAULT 0 CHECK (is_anonymous IN (0,1)),
+    anon_alias TEXT,
+    post_type TEXT NOT NULL DEFAULT 'thought' CHECK (post_type IN ('thought','confession','poll','ask_answer')),
+    body TEXT NOT NULL,
+    poll_options_json TEXT,
+    mood_tag TEXT NOT NULL DEFAULT 'Unfiltered',
+    bg_color TEXT NOT NULL DEFAULT '#fffdf7',
+    is_golden_vip INTEGER NOT NULL DEFAULT 0 CHECK (is_golden_vip IN (0,1)),
+    likes_count INTEGER NOT NULL DEFAULT 0,
+    replies_count INTEGER NOT NULL DEFAULT 0,
+    reposts_count INTEGER NOT NULL DEFAULT 0,
+    expires_at TEXT,
+    created_at TEXT NOT NULL
+  );`,
+  `CREATE INDEX IF NOT EXISTS idx_social_posts_feed ON social_posts(is_golden_vip DESC, created_at DESC);`,
+  `CREATE INDEX IF NOT EXISTS idx_social_posts_user ON social_posts(user_id, created_at DESC);`,
+
+  `CREATE TABLE IF NOT EXISTS social_replies (
+    id TEXT PRIMARY KEY,
+    post_id TEXT NOT NULL REFERENCES social_posts(id) ON DELETE CASCADE,
+    user_id TEXT REFERENCES users(id) ON DELETE SET NULL,
+    author_handle TEXT NOT NULL,
+    is_anonymous INTEGER NOT NULL DEFAULT 0 CHECK (is_anonymous IN (0,1)),
+    anon_alias TEXT,
+    body TEXT NOT NULL,
+    created_at TEXT NOT NULL
+  );`,
+  `CREATE INDEX IF NOT EXISTS idx_social_replies_post ON social_replies(post_id, created_at ASC);`,
+
+  `CREATE TABLE IF NOT EXISTS social_poll_votes (
+    id TEXT PRIMARY KEY,
+    post_id TEXT NOT NULL REFERENCES social_posts(id) ON DELETE CASCADE,
+    voter_key TEXT NOT NULL,
+    option_index INTEGER NOT NULL,
+    created_at TEXT NOT NULL,
+    UNIQUE(post_id, voter_key)
+  );`,
+
+  `CREATE TABLE IF NOT EXISTS user_follows (
+    follower_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    following_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    created_at TEXT NOT NULL,
+    PRIMARY KEY (follower_id, following_id)
+  );`,
+  `CREATE INDEX IF NOT EXISTS idx_follows_following ON user_follows(following_id, created_at DESC);`,
+
+  `CREATE TABLE IF NOT EXISTS anon_asks (
+    id TEXT PRIMARY KEY,
+    recipient_user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    recipient_username TEXT NOT NULL,
+    prompt_text TEXT NOT NULL,
+    sender_hint TEXT NOT NULL DEFAULT 'Anonymous Ghost',
+    answer_text TEXT,
+    answered_post_id TEXT REFERENCES social_posts(id) ON DELETE SET NULL,
+    status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','answered','dismissed')),
+    created_at TEXT NOT NULL,
+    answered_at TEXT
+  );`,
+  `CREATE INDEX IF NOT EXISTS idx_anon_asks_recipient ON anon_asks(recipient_user_id, status, created_at DESC);`,
 ];
 
 export const DEFAULT_CATEGORIES = [

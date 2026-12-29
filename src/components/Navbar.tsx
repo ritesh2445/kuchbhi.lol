@@ -30,10 +30,11 @@ import { Avatar } from './ui/Primitives';
 import { cn } from '@/lib/ids';
 
 const NAV_LINKS = [
-  { href: '/explore', label: 'Drops', icon: Compass },
-  { href: '/dive', label: 'Daily Dive', icon: Flame },
-  { href: '/memes', label: 'Memes', icon: Sparkles },
-  { href: '/sponsor', label: 'Ajeeb+', icon: Users },
+  { href: '/', label: 'Feed', icon: Flame },
+  { href: '/ask', label: 'Anon Ask', icon: MessageSquare },
+  { href: '/dive', label: 'Daily Dive', icon: Sparkles },
+  { href: '/memes', label: 'Meme Lab', icon: Compass },
+  { href: '/explore', label: 'Giveaways', icon: Users },
 ];
 
 export function Navbar() {
