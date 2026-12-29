@@ -32,7 +32,7 @@ const nextConfig = {
               "img-src 'self' data: blob: https:",
               "font-src 'self' https://fonts.gstatic.com data:",
               "connect-src 'self' https://api.razorpay.com https://api.stripe.com https://upload.imagekit.io https://ik.imagekit.io https://*.r2.cloudflarestorage.com",
-              "frame-src 'self' https://api.razorpay.com https://js.stripe.com",
+              "frame-src 'self' https://api.razorpay.com https://js.stripe.com https://www.youtube.com https://www.youtube-nocookie.com",
               "object-src 'none'",
               "base-uri 'self'",
               "form-action 'self'",

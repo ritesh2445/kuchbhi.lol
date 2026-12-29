@@ -618,6 +618,8 @@ export async function migrateDatabase(client: Client = getDb()): Promise<void> {
     `ALTER TABLE tasks ADD COLUMN giveaway_drawn_at TEXT`,
     `ALTER TABLE tasks ADD COLUMN stars_reward INTEGER NOT NULL DEFAULT 25`,
     `ALTER TABLE user_profiles ADD COLUMN stars_balance INTEGER NOT NULL DEFAULT 0`,
+    `ALTER TABLE billboard_shoutouts ADD COLUMN media_url TEXT`,
+    `ALTER TABLE billboard_shoutouts ADD COLUMN media_type TEXT NOT NULL DEFAULT 'none'`,
   ];
   for (const alterSql of alterStatements) {
     try {
