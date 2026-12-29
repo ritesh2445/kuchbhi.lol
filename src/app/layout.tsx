@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Bricolage_Grotesque, Inter, JetBrains_Mono } from 'next/font/google';
+import { Bricolage_Grotesque, Bungee, Inter, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 import { ThemeProvider } from '@/components/ThemeProvider';
 import { CurrencyProvider } from '@/components/CurrencyProvider';
@@ -29,12 +29,18 @@ const monoFont = JetBrains_Mono({
   weight: ['500', '700'],
 });
 
+const logoFont = Bungee({
+  subsets: ['latin'],
+  variable: '--font-logo',
+  weight: ['400'],
+});
+
 const appUrl = getAppBaseUrl();
 
 export const metadata: Metadata = {
   metadataBase: new URL(appUrl),
   title: {
-    default: "Ajeeb — India's 7-Day Chaotic Bounty Board",
+    default: "Ajeeb.lol — Life is boring. Ajeeb isn't.",
     template: '%s | Ajeeb.lol',
   },
   description:
@@ -121,7 +127,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${displayFont.variable} ${bodyFont.variable} ${monoFont.variable}`}
+      className={`${displayFont.variable} ${logoFont.variable} ${bodyFont.variable} ${monoFont.variable}`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />

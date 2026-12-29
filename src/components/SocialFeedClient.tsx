@@ -561,25 +561,39 @@ export function SocialFeedClient({
                               key={idx}
                               type="button"
                               onClick={() => votePoll(p.id, idx)}
-                              className={`w-full text-left relative overflow-hidden rounded-xl border-2 border-border px-3.5 py-2.5 font-mono text-xs font-bold cursor-pointer transition-transform active:scale-[0.99] ${
-                                picked ? 'bg-acid/25 ring-2 ring-acid' : 'bg-paper'
+                              className={`w-full text-left relative overflow-hidden rounded-xl border-2 px-3.5 py-2.5 font-mono text-xs sm:text-sm font-black cursor-pointer transition-transform active:scale-[0.99] ${
+                                picked
+                                  ? 'bg-acid text-[#0f0f0f] border-[#0f0f0f] shadow-sticker-sm'
+                                  : 'bg-[#121216] text-[#faf6eb] border-[#0f0f0f] hover:bg-[#1c1c24]'
                               }`}
                             >
-                              <div
-                                className="absolute inset-y-0 left-0 bg-acid/40 transition-all duration-300 pointer-events-none"
-                                style={{ width: `${p.myPollVote !== null ? pct : 0}%` }}
-                              />
-                              <div className="relative flex items-center justify-between gap-2 text-ink">
+                              {!picked && p.myPollVote !== null && pct > 0 && (
+                                <div
+                                  className="absolute inset-y-0 left-0 bg-white/15 transition-all duration-300 pointer-events-none"
+                                  style={{ width: `${pct}%` }}
+                                />
+                              )}
+                              <div className="relative flex items-center justify-between gap-2">
                                 <span>
                                   {picked ? '✓ ' : ''}
                                   {opt.label}
                                 </span>
-                                {p.myPollVote !== null && <span>{pct}%</span>}
+                                {p.myPollVote !== null && (
+                                  <span
+                                    className={`px-1.5 py-0.5 rounded text-[11px] font-black ${
+                                      picked ? 'bg-[#0f0f0f] text-acid' : 'bg-white/15 text-white'
+                                    }`}
+                                  >
+                                    {pct}%
+                                  </span>
+                                )}
                               </div>
                             </button>
                           );
                         })}
-                        <p className="font-mono text-[10px] opacity-70">{totalPollVotes} votes</p>
+                        <p className="font-mono text-[11px] font-bold opacity-80">
+                          {totalPollVotes} {totalPollVotes === 1 ? 'vote' : 'votes'}
+                        </p>
                       </div>
                     )}
 
