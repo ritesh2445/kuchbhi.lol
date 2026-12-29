@@ -459,6 +459,21 @@ export const SCHEMA_STATEMENTS: string[] = [
     created_at TEXT NOT NULL
   );`,
   `CREATE INDEX IF NOT EXISTS idx_billboard_active ON billboard_shoutouts(status, expires_at DESC, created_at DESC);`,
+
+  `CREATE TABLE IF NOT EXISTS task_proofs (
+    id TEXT PRIMARY KEY,
+    task_id TEXT NOT NULL REFERENCES tasks(id) ON DELETE CASCADE,
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    post_url TEXT NOT NULL,
+    caption TEXT NOT NULL DEFAULT '',
+    tagged_brand INTEGER NOT NULL DEFAULT 1,
+    status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','approved','rejected')),
+    stars_awarded INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL,
+    reviewed_at TEXT,
+    UNIQUE(task_id, user_id)
+  );`,
+  `CREATE INDEX IF NOT EXISTS idx_task_proofs_task ON task_proofs(task_id, status, created_at DESC);`,
 ];
 
 export const DEFAULT_CATEGORIES = [
@@ -514,6 +529,23 @@ export async function migrateDatabase(client: Client = getDb()): Promise<void> {
   await client.execute('PRAGMA foreign_keys = ON;');
   for (const sql of SCHEMA_STATEMENTS) {
     await client.execute(sql);
+  }
+
+  // Idempotent column upgrades for Priority Drops, Brand Gift Giveaways, and Ajeeb Stars
+  const alterStatements = [
+    `ALTER TABLE tasks ADD COLUMN priority_tier INTEGER NOT NULL DEFAULT 0`,
+    `ALTER TABLE tasks ADD COLUMN gift_title TEXT`,
+    `ALTER TABLE tasks ADD COLUMN giveaway_winner_user_id TEXT REFERENCES users(id) ON DELETE SET NULL`,
+    `ALTER TABLE tasks ADD COLUMN giveaway_drawn_at TEXT`,
+    `ALTER TABLE tasks ADD COLUMN stars_reward INTEGER NOT NULL DEFAULT 25`,
+    `ALTER TABLE user_profiles ADD COLUMN stars_balance INTEGER NOT NULL DEFAULT 0`,
+  ];
+  for (const alterSql of alterStatements) {
+    try {
+      await client.execute(alterSql);
+    } catch {
+      // Column already exists
+    }
   }
 
   const now = new Date().toISOString();

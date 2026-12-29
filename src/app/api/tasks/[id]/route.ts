@@ -152,9 +152,23 @@ export async function GET(
       createdAt: String(r.created_at),
     }));
 
+    const extraRes = await db.execute({
+      sql: `SELECT t.priority_tier, t.gift_title, t.stars_reward, t.giveaway_drawn_at, w.username AS winner_username
+            FROM tasks t
+            LEFT JOIN user_profiles w ON w.user_id = t.giveaway_winner_user_id
+            WHERE t.id = ? LIMIT 1`,
+      args: [id],
+    });
+    const extra = extraRes.rows[0];
+
     return jsonOk({
       task: {
         ...task,
+        priorityTier: Number(extra?.priority_tier ?? 0),
+        giftTitle: extra?.gift_title ? String(extra.gift_title) : null,
+        starsReward: Number(extra?.stars_reward ?? 25),
+        giveawayWinnerUsername: extra?.winner_username ? String(extra.winner_username) : null,
+        giveawayDrawnAt: extra?.giveaway_drawn_at ? String(extra.giveaway_drawn_at) : null,
         isExpired: isTaskExpired(task.status, task.expiresAt),
       },
       assignment,

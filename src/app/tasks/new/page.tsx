@@ -38,6 +38,7 @@ function CreateTaskForm() {
   const [completionRequirements, setCompletionRequirements] = useState('');
   const [categoryId, setCategoryId] = useState('');
   const [boostSku, setBoostSku] = useState<string>('none');
+  const [giftTitle, setGiftTitle] = useState('');
   const [locationMode, setLocationMode] = useState<'remote' | 'in_person' | 'hybrid'>('remote');
   const [city, setCity] = useState('');
   const [region, setRegion] = useState('');
@@ -144,6 +145,7 @@ function CreateTaskForm() {
           country: 'IN',
           visibility,
           consentRequired,
+          giftTitle: giftTitle.trim(),
           status: 'active',
           media,
         }),
@@ -342,10 +344,10 @@ function CreateTaskForm() {
           </div>
         </div>
 
-        {/* Optional Direct-to-Brand Visibility Boost */}
+        {/* Optional Direct-to-Brand Priority Tier (₹49 / ₹99) */}
         <div>
-          <span className="kb-label">Drop Visibility (100% Free to Post — Boost Optional)</span>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <span className="kb-label">Drop Priority Tier (Low-Cost Boost — 100% Free Option Included)</span>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <button
               type="button"
               onClick={() => setBoostSku('none')}
@@ -353,10 +355,10 @@ function CreateTaskForm() {
                 boostSku === 'none' ? 'bg-acid text-[#0f0f0f] border-[#0f0f0f]' : 'bg-paper text-ink'
               }`}
             >
-              <span>Standard 7-Day Drop</span>
+              <span>Standard (+25 ⭐)</span>
               <span className="font-mono font-black">FREE</span>
             </button>
-            {STORE_PRODUCTS.filter((p) => p.sku.startsWith('boost_')).map((p) => (
+            {STORE_PRODUCTS.filter((p) => p.sku.startsWith('priority_drop_')).map((p) => (
               <button
                 key={p.sku}
                 type="button"
@@ -365,13 +367,32 @@ function CreateTaskForm() {
                   boostSku === p.sku ? 'bg-coral text-white border-[#0f0f0f]' : 'bg-paper text-ink'
                 }`}
               >
-                <span className="truncate">{p.name}</span>
+                <span className="truncate">{p.sku === 'priority_drop_1' ? 'Priority (+50 ⭐)' : 'Super Priority (+100 ⭐)'}</span>
                 <span className="font-mono font-black shrink-0">{formatPrice(p.prices)}</span>
               </button>
             ))}
           </div>
           <p className="text-xs font-mono text-muted mt-1.5">
-            Community challenges are free to join for XP &amp; clout — boosts pin your drop at the top of Ajeeb.lol instantly.
+            Priority drops rank at the top of Explore &amp; award more ⭐ Ajeeb Stars when people complete your challenge and tag you.
+          </p>
+        </div>
+
+        {/* Optional Brand / Creator Gift Giveaway */}
+        <div className="p-4 rounded-xl bg-paper border-2 border-border space-y-2">
+          <label className="kb-label mb-0" htmlFor="giftTitle">
+            🎁 Optional Gift / Giveaway Prize (Free for Participants to Enter!)
+          </label>
+          <input
+            id="giftTitle"
+            type="text"
+            maxLength={100}
+            value={giftTitle}
+            onChange={(e) => setGiftTitle(e.target.value)}
+            placeholder="e.g. Free Brand Merch Box, ₹500 Coffee Voucher, Signed Polaroid, or IG Shoutout"
+            className="kb-input"
+          />
+          <p className="text-[11px] font-mono text-muted">
+            Participants tag @ajeeb.lol + your @handle to earn ⭐ Stars &amp; enter your free giveaway. Use our built-in Fair Winner Picker anytime to draw a random winner!
           </p>
         </div>
 

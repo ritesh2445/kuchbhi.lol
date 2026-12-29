@@ -17,6 +17,9 @@ export interface TaskCardItem {
   consentRequired: boolean;
   status: string;
   isFeatured: boolean;
+  priorityTier: number;
+  giftTitle: string | null;
+  starsReward: number;
   isDemoSeed: boolean;
   publishedAt: string | null;
   expiresAt: string | null;
@@ -118,6 +121,9 @@ function mapTaskRow(r: Record<string, unknown>): TaskCardItem {
     consentRequired: Number(r.consent_required) === 1,
     status: String(r.status),
     isFeatured: Number(r.is_featured) === 1,
+    priorityTier: Number(r.priority_tier ?? 0),
+    giftTitle: r.gift_title ? String(r.gift_title) : null,
+    starsReward: Number(r.stars_reward ?? 25),
     isDemoSeed: Number(r.is_demo_seed) === 1,
     publishedAt: r.published_at ? String(r.published_at) : null,
     expiresAt: r.expires_at ? String(r.expires_at) : null,
@@ -212,8 +218,8 @@ export async function queryActiveTasks(params: TaskFilterParams = {}): Promise<{
     args.push(params.maxRewardMinor);
   }
 
-  let orderBy = `(t.is_featured * 100 + t.applications_count * 12 + t.views_count * 0.5) DESC, t.published_at DESC`;
-  if (params.sort === 'newest') orderBy = `t.published_at DESC`;
+  let orderBy = `(t.priority_tier * 250 + t.is_featured * 100 + t.applications_count * 12 + t.views_count * 0.5) DESC, t.published_at DESC`;
+  if (params.sort === 'newest') orderBy = `t.priority_tier DESC, t.published_at DESC`;
   if (params.sort === 'reward_high') orderBy = `t.reward_amount_minor DESC, t.published_at DESC`;
   if (params.sort === 'expiring_soon') orderBy = `t.expires_at ASC`;
   if (params.sort === 'recommended') {

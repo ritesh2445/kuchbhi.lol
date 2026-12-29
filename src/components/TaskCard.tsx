@@ -134,11 +134,19 @@ export function TaskCard({
               >
                 {task.category.name}
               </span>
-              {task.isFeatured && !task.coverImageUrl && (
+              {(task.isFeatured || task.priorityTier > 0) && !task.coverImageUrl && (
                 <span className="kb-pill bg-coral text-white">
-                  <Flame className="w-3 h-3" /> Hot
+                  <Flame className="w-3 h-3" /> {task.priorityTier >= 2 ? 'Super Priority' : 'Priority'}
                 </span>
               )}
+              {task.giftTitle && (
+                <span className="kb-pill bg-mango text-[#0f0f0f]">
+                  🎁 Gift Giveaway
+                </span>
+              )}
+              <span className="kb-pill bg-acid text-[#0f0f0f]">
+                ⭐ +{task.starsReward || 25}
+              </span>
               {task.consentRequired && (
                 <span className="kb-pill bg-berry text-white">
                   <ShieldCheck className="w-3 h-3" /> Opt-In

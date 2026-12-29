@@ -21,6 +21,7 @@ import { formatMoney, formatRelativeTime, formatTimeLeft, getContrastTextColor }
 import { Avatar } from './ui/Primitives';
 import { useAuth } from './AuthProvider';
 import { useToast } from './ToastProvider';
+import { TaskGiveawayProofPanel } from './TaskGiveawayProofPanel';
 
 interface TaskPayload {
   task: {
@@ -36,6 +37,10 @@ interface TaskPayload {
     status: string;
     isExpired: boolean;
     consentRequired: boolean;
+    priorityTier?: number;
+    giftTitle?: string | null;
+    starsReward?: number;
+    giveawayWinnerUsername?: string | null;
     expiresAt: string | null;
     applicationsCount: number;
     viewsCount: number;
@@ -516,6 +521,16 @@ export function TaskDetailClient({ taskId }: { taskId: string }) {
               </Link>
             </div>
           )}
+
+          {/* Brand / Creator Gift Giveaway + Tag-to-Earn Ajeeb Stars */}
+          <TaskGiveawayProofPanel
+            taskId={task.id}
+            creatorUsername={task.creator.username}
+            isCreator={isCreator}
+            giftTitle={task.giftTitle ?? null}
+            starsReward={task.starsReward ?? 25}
+            initialWinnerUsername={task.giveawayWinnerUsername ?? null}
+          />
 
           {/* Reviews */}
           {(reviews.length > 0 || (task.status === 'completed' && (isCreator || isAssignee) && !alreadyReviewed)) && (

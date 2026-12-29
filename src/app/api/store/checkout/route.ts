@@ -123,10 +123,12 @@ export async function POST(req: NextRequest) {
 
     // Apply immediate entitlements for sandbox paid purchases
     if (status === 'paid') {
-      if (product.sku.startsWith('boost_') && data.taskId) {
+      if (data.taskId && (product.sku.startsWith('boost_') || product.sku.startsWith('priority_drop_'))) {
+        const tier = product.sku === 'priority_drop_2' ? 2 : product.sku === 'priority_drop_1' ? 1 : 2;
+        const stars = product.sku === 'priority_drop_2' ? 100 : product.sku === 'priority_drop_1' ? 50 : 50;
         await db.execute({
-          sql: `UPDATE tasks SET is_featured = 1, updated_at = ? WHERE id = ?`,
-          args: [nowIso, data.taskId],
+          sql: `UPDATE tasks SET is_featured = 1, priority_tier = MAX(priority_tier, ?), stars_reward = MAX(stars_reward, ?), updated_at = ? WHERE id = ?`,
+          args: [tier, stars, nowIso, data.taskId],
         });
       }
       if (product.sku === 'streak_freeze_2x' && user) {

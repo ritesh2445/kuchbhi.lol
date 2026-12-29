@@ -54,10 +54,12 @@ export async function POST(req: NextRequest) {
       const userId = pur.user_id ? String(pur.user_id) : null;
       const taskId = pur.target_task_id ? String(pur.target_task_id) : null;
 
-      if (sku.startsWith('boost_') && taskId) {
+      if (taskId && (sku.startsWith('boost_') || sku.startsWith('priority_drop_'))) {
+        const tier = sku === 'priority_drop_2' ? 2 : sku === 'priority_drop_1' ? 1 : 2;
+        const stars = sku === 'priority_drop_2' ? 100 : sku === 'priority_drop_1' ? 50 : 50;
         await db.execute({
-          sql: `UPDATE tasks SET is_featured = 1, updated_at = ? WHERE id = ?`,
-          args: [nowIso, taskId],
+          sql: `UPDATE tasks SET is_featured = 1, priority_tier = MAX(priority_tier, ?), stars_reward = MAX(stars_reward, ?), updated_at = ? WHERE id = ?`,
+          args: [tier, stars, nowIso, taskId],
         });
       }
       if (sku === 'streak_freeze_2x' && userId) {

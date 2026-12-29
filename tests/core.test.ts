@@ -299,16 +299,17 @@ describe('Ajeeb Dive Rarity Engine & Monetization Store', () => {
     expect(getPromptsForPack('daily', '2026-12-26')).toHaveLength(5);
   });
 
-  it('enforces >= $1.00 USD / ₹99 INR revenue floor across all store SKUs for global pricing', () => {
+  it('enforces >= $1.00 USD / ₹49 INR priority floor across all store SKUs for global pricing', () => {
     expect(STORE_PRODUCTS.length).toBeGreaterThanOrEqual(8);
     for (const p of STORE_PRODUCTS) {
-      expect(p.prices.USD).toBeGreaterThanOrEqual(100); // >= $1.00 USD -> 100 purchases >= $100
-      expect(p.prices.INR).toBeGreaterThanOrEqual(9900); // >= ₹99 INR (~$1.18)
+      expect(p.prices.USD).toBeGreaterThanOrEqual(100); // >= $1.00 USD -> 100 global purchases >= $100
+      expect(p.prices.INR).toBeGreaterThanOrEqual(4900); // >= ₹49 INR accessible impulse tier
       expect(p.prices.EUR).toBeGreaterThanOrEqual(100);
       expect(p.prices.GBP).toBeGreaterThanOrEqual(100);
     }
     expect(getStoreProduct('ajeeb_pass_monthly')?.prices.USD).toBe(499);
-    expect(getStoreProduct('billboard_takeover_24h')?.prices.USD).toBe(299);
+    expect(getStoreProduct('priority_drop_1')?.prices.INR).toBe(4900);
+    expect(getStoreProduct('priority_drop_2')?.prices.INR).toBe(9900);
   });
 
   it('provides 4 curated chaos effects (Earthquake, Disco Rave, Gravity Flip, Emoji Storm)', () => {

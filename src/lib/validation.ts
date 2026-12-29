@@ -80,6 +80,7 @@ export const taskCreateSchema = z
     country: z.string().trim().length(2).optional().default('IN'),
     visibility: z.enum(['public', 'restricted']).default('public'),
     consentRequired: z.boolean().optional().default(false),
+    giftTitle: z.string().trim().max(100).optional().default(''),
     deadlineAt: z.string().datetime().nullable().optional(),
     status: z.enum(['draft', 'active']).optional().default('active'),
     media: z

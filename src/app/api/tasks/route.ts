@@ -84,8 +84,8 @@ export async function POST(req: NextRequest) {
             (id, creator_id, category_id, title, description, completion_requirements,
              task_type, reward_amount_minor, currency, location_mode, city, region, country,
              visibility, consent_required, age_gate_18_plus, status, is_featured, is_demo_seed,
-             deadline_at, published_at, expires_at, created_at, updated_at)
-            VALUES (?, ?, ?, ?, ?, ?, 'free', ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, 0, 0, ?, ?, ?, ?, ?)`,
+             gift_title, deadline_at, published_at, expires_at, created_at, updated_at)
+            VALUES (?, ?, ?, ?, ?, ?, 'free', ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, 0, 0, ?, ?, ?, ?, ?, ?)`,
       args: [
         taskId,
         user.id,
@@ -102,6 +102,7 @@ export async function POST(req: NextRequest) {
         data.visibility,
         consentRequired,
         data.status,
+        data.giftTitle?.trim() || null,
         data.deadlineAt ?? expiresAt,
         publishedAt,
         expiresAt,
