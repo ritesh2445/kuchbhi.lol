@@ -371,3 +371,106 @@ export async function processVerifiedPaymentWebhook(input: {
 
   return { processed: true, transactionId: txId, newStatus: targetStatus };
 }
+
+/**
+ * Issues a real refund via Razorpay / Stripe API (or completes immediately in mock sandbox),
+ * transitions the transaction to `refunded`, notifies the payer, and logs an audit entry.
+ */
+export async function issueProviderRefund(input: {
+  transactionId: string;
+  reason: string;
+  actorId: string | null;
+  actorRole: string;
+  ipAddress?: string | null;
+}): Promise<{ status: TransactionStatus; providerRefundId: string | null }> {
+  await ensureMigrated();
+  const db = getDb();
+
+  const res = await db.execute({
+    sql: `SELECT * FROM transactions WHERE id = ? LIMIT 1`,
+    args: [input.transactionId],
+  });
+  const tx = res.rows[0];
+  if (!tx) throw new ApiError(404, 'NOT_FOUND', 'Transaction not found.');
+
+  const from = String(tx.status) as TransactionStatus;
+  if (!canTransitionTransaction(from, 'refunded')) {
+    throw new ApiError(400, 'INVALID_TRANSITION', `Cannot refund transaction in status ${from}.`);
+  }
+
+  const provider = String(tx.provider) as PaymentProviderName;
+  const providerPaymentId = tx.provider_payment_id ? String(tx.provider_payment_id) : null;
+  let providerRefundId: string | null = null;
+
+  if (provider === 'razorpay' && providerPaymentId && process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET) {
+    const auth = Buffer.from(`${process.env.RAZORPAY_KEY_ID}:${process.env.RAZORPAY_KEY_SECRET}`).toString('base64');
+    const rzpRes = await fetch(`https://api.razorpay.com/v1/payments/${encodeURIComponent(providerPaymentId)}/refund`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Basic ${auth}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        amount: Number(tx.gross_amount_minor),
+        speed: 'normal',
+        notes: { transactionId: input.transactionId, reason: input.reason || 'Unfulfilled task refund' },
+      }),
+    });
+    if (!rzpRes.ok) {
+      throw new ApiError(502, 'REFUND_PROVIDER_ERROR', 'Razorpay refund API rejected the request.');
+    }
+    const rzpJson = (await rzpRes.json()) as { id?: string };
+    providerRefundId = rzpJson.id || null;
+  } else if (provider === 'stripe' && providerPaymentId && process.env.STRIPE_SECRET_KEY) {
+    const form = new URLSearchParams({
+      payment_intent: providerPaymentId,
+      reason: 'requested_by_customer',
+    });
+    const stRes = await fetch('https://api.stripe.com/v1/refunds', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${process.env.STRIPE_SECRET_KEY}`,
+        'Content-Type': 'application/x-www-form-urlencoded',
+      },
+      body: form.toString(),
+    });
+    if (!stRes.ok) {
+      throw new ApiError(502, 'REFUND_PROVIDER_ERROR', 'Stripe refund API rejected the request.');
+    }
+    const stJson = (await stRes.json()) as { id?: string };
+    providerRefundId = stJson.id || null;
+  } else {
+    providerRefundId = `mock_rfnd_${newId().slice(0, 14)}`;
+  }
+
+  const nowIso = new Date().toISOString();
+  await db.execute({
+    sql: `UPDATE transactions
+          SET status = 'refunded',
+              cancellation_reason = ?,
+              refunded_at = ?,
+              updated_at = ?
+          WHERE id = ?`,
+    args: [input.reason || 'Refunded', nowIso, nowIso, input.transactionId],
+  });
+
+  await createNotification({
+    userId: String(tx.payer_id),
+    type: 'payment_update',
+    title: 'Refund issued for your bounty',
+    body: 'Your refund has been initiated back to your original payment method (5–7 business days).',
+    linkUrl: '/dashboard?tab=transactions',
+  });
+
+  await logAudit({
+    actorId: input.actorId,
+    actorRole: input.actorRole,
+    action: 'payment.refund_issued',
+    entityType: 'transaction',
+    entityId: input.transactionId,
+    ipAddress: input.ipAddress ?? null,
+    metadata: { from, to: 'refunded', provider, providerRefundId, reason: input.reason },
+  });
+
+  return { status: 'refunded', providerRefundId };
+}

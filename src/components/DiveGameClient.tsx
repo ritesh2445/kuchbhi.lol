@@ -27,6 +27,7 @@ import { DepthAbyssGauge, HoloTiltCard } from './MotionFX';
 import { useSound } from './SoundProvider';
 import { useToast } from './ToastProvider';
 import { triggerHaptic } from '@/lib/sound';
+import { getContrastTextColor } from '@/lib/format';
 
 const EXPLOSION_SHARDS = Array.from({ length: 22 }, (_, i) => {
   const angle = (i / 22) * Math.PI * 2 + (i % 3) * 0.12;
@@ -507,9 +508,13 @@ export function DiveGameClient() {
                       }
                       setSelectedPack(p.id);
                     }}
-                    style={active ? { backgroundColor: p.color } : undefined}
+                    style={
+                      active
+                        ? { backgroundColor: p.color, color: getContrastTextColor(p.color) }
+                        : undefined
+                    }
                     className={`kb-pill shrink-0 py-2 px-3.5 cursor-pointer ${
-                      active ? 'text-[#0f0f0f] shadow-sticker-sm' : 'bg-surface hover:bg-surface-2'
+                      active ? 'shadow-sticker-sm border-[#0f0f0f]' : 'bg-surface text-ink hover:bg-surface-2'
                     }`}
                   >
                     {!unlocked && <Lock className="w-3 h-3" />}
@@ -521,7 +526,7 @@ export function DiveGameClient() {
             <button
               type="button"
               onClick={() => setAskOpen((o) => !o)}
-              className="kb-btn bg-ink text-acid text-xs py-2 px-3.5 shrink-0"
+              className="kb-btn bg-[#0f0f0f] text-acid border-[#0f0f0f] text-xs py-2 px-3.5 shrink-0"
             >
               <Sparkles className="w-3.5 h-3.5" /> {askOpen ? 'Close Composer' : '+ Ask a Real Question'}
             </button>
@@ -534,7 +539,7 @@ export function DiveGameClient() {
             >
               <div className="flex items-center justify-between gap-2">
                 <h3 className="font-display font-black text-lg">Ask the Ajeeb Community a Question</h3>
-                <span className="kb-pill bg-cyan text-[#0f0f0f] text-[10px]">100% REAL HUMANS</span>
+                <span className="kb-pill bg-sky text-[#0f0f0f] text-[10px]">100% REAL HUMANS</span>
               </div>
               <input
                 type="text"
@@ -647,7 +652,7 @@ export function DiveGameClient() {
                     {/* Round progress + countdown */}
                     <div className="flex items-center justify-between gap-3">
                       <div className="flex items-center gap-2">
-                        <span className="kb-pill bg-ink text-acid">
+                        <span className="kb-pill bg-[#0f0f0f] text-acid border-[#0f0f0f]">
                           Round {roundIdx + 1} / {prompts.length}
                         </span>
                         <span className="kb-pill bg-paper">{currentPrompt.category}</span>
@@ -813,7 +818,10 @@ export function DiveGameClient() {
                   <HoloTiltCard key={p.id}>
                     <div className="kb-card p-5 bg-surface h-full flex flex-col">
                       <div className="flex items-center justify-between gap-2 mb-3">
-                        <span className="kb-pill text-[#0f0f0f]" style={{ backgroundColor: p.color }}>
+                        <span
+                          className="kb-pill border-[#0f0f0f]"
+                          style={{ backgroundColor: p.color, color: getContrastTextColor(p.color) }}
+                        >
                           {unlocked ? 'UNLOCKED' : p.badge}
                         </span>
                       </div>

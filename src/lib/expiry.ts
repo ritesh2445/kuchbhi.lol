@@ -6,6 +6,7 @@ import { createNotification } from './notifications';
 export interface ExpiryCleanupResult {
   expiredTasks: number;
   expiredApplications: number;
+  flaggedRefunds: number;
   ranAt: string;
 }
 
@@ -67,6 +68,43 @@ export async function runExpiryCleanup(actor?: {
   });
   const expiredApplications = appRes.rowsAffected;
 
+  // Auto-flag paid/authorized transactions on expired or cancelled unfulfilled tasks for refund
+  const unfulfilledPaid = await db.execute({
+    sql: `SELECT tx.id, tx.payer_id, t.title
+          FROM transactions tx
+          JOIN tasks t ON t.id = tx.task_id
+          LEFT JOIN task_assignments a ON a.id = tx.assignment_id
+          WHERE tx.status IN ('paid', 'authorized')
+            AND t.status IN ('expired', 'cancelled', 'removed')
+            AND (a.status IS NULL OR a.status <> 'completed')`,
+    args: [],
+  });
+
+  let flaggedRefunds = 0;
+  for (const row of unfulfilledPaid.rows) {
+    const txId = String(row.id);
+    const payerId = String(row.payer_id);
+    const title = String(row.title);
+    const upd = await db.execute({
+      sql: `UPDATE transactions
+            SET status = 'refund_requested',
+                cancellation_reason = 'Auto-flagged: 7-day task expired without completion',
+                updated_at = ?
+            WHERE id = ? AND status IN ('paid', 'authorized')`,
+      args: [nowIso, txId],
+    });
+    if (upd.rowsAffected > 0) {
+      flaggedRefunds += 1;
+      await createNotification({
+        userId: payerId,
+        type: 'payment_update',
+        title: 'Unfulfilled bounty queued for refund',
+        body: `"${title}" expired before completion. Your payment has been automatically flagged for refund (5–7 business days).`,
+        linkUrl: '/dashboard?tab=transactions',
+      });
+    }
+  }
+
   await logAudit({
     actorId: actor?.id ?? null,
     actorRole: actor?.role ?? 'system_cron',
@@ -74,8 +112,8 @@ export async function runExpiryCleanup(actor?: {
     entityType: 'system',
     entityId: 'seven_day_lifecycle',
     ipAddress: actor?.ipAddress ?? null,
-    metadata: { expiredTasks, expiredApplications, ranAt: nowIso },
+    metadata: { expiredTasks, expiredApplications, flaggedRefunds, ranAt: nowIso },
   });
 
-  return { expiredTasks, expiredApplications, ranAt: nowIso };
+  return { expiredTasks, expiredApplications, flaggedRefunds, ranAt: nowIso };
 }

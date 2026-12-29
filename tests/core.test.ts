@@ -11,6 +11,7 @@ import { sniffImageMime, signLocalUpload, verifyLocalUploadSignature, createSign
 import {
   calculateCommission,
   createOrderForTask,
+  issueProviderRefund,
   processVerifiedPaymentWebhook,
   signWebhookPayload,
   verifyWebhookSignature,
@@ -266,6 +267,25 @@ describe('Payments, Commission & Webhook Verification', () => {
     });
     expect(replay.processed).toBe(false);
     expect(replay.duplicate).toBe(true);
+
+    // Expiring an unfulfilled paid task auto-flags the transaction for refund, and admin refund settles it
+    const cleanup = await runExpiryCleanup({ id: null, role: 'system_cron' });
+    expect(cleanup.flaggedRefunds).toBeGreaterThanOrEqual(1);
+
+    const flaggedTx = await getDb().execute({
+      sql: `SELECT status FROM transactions WHERE id = ?`,
+      args: [o1.transactionId],
+    });
+    expect(flaggedTx.rows[0]?.status).toBe('refund_requested');
+
+    const refunded = await issueProviderRefund({
+      transactionId: o1.transactionId,
+      reason: 'Task expired without completion',
+      actorId: null,
+      actorRole: 'admin',
+    });
+    expect(refunded.status).toBe('refunded');
+    expect(refunded.providerRefundId).toBeTruthy();
   });
 });
 
@@ -291,10 +311,11 @@ describe('Ajeeb Dive Rarity Engine & Monetization Store', () => {
     expect(getStoreProduct('billboard_takeover_24h')?.prices.USD).toBe(299);
   });
 
-  it('provides at least 100 unique DO NOT PRESS chaos effects', () => {
-    expect(TOTAL_CHAOS_EFFECTS).toBeGreaterThanOrEqual(100);
+  it('provides 4 curated chaos effects (Earthquake, Disco Rave, Gravity Flip, Emoji Storm)', () => {
+    expect(TOTAL_CHAOS_EFFECTS).toBe(4);
     const uniqueTitles = new Set(CHAOS_EFFECTS.map((e) => e.title));
-    expect(uniqueTitles.size).toBe(TOTAL_CHAOS_EFFECTS);
-    expect(getChaosEffect(100).index).toBe(100);
+    expect(uniqueTitles.size).toBe(4);
+    expect(getChaosEffect(1).visual).toBe('quake');
+    expect(getChaosEffect(5).visual).toBe('quake');
   });
 });

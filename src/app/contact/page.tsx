@@ -12,7 +12,7 @@ export default function ContactPage() {
   return (
     <div className="max-w-3xl mx-auto px-4 py-12">
       <div className="kb-card p-6 sm:p-8 bg-surface space-y-5 text-sm leading-relaxed">
-        <span className="kb-pill bg-cyan text-[#0f0f0f]">Support &amp; Grievance Redressal</span>
+        <span className="kb-pill bg-sky text-[#0f0f0f]">Support &amp; Grievance Redressal</span>
         <h1 className="font-display font-black text-3xl sm:text-4xl">Contact Ajeeb.lol</h1>
         <p>
           Need help with a task, payment, refund, account privacy request, or safety report? Reach our team

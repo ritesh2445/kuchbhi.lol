@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Flame, Sparkles, RotateCcw, AlertTriangle, X, Trophy } from 'lucide-react';
+import { Flame, Sparkles, RotateCcw, Zap, X } from 'lucide-react';
 import { useSound } from './SoundProvider';
 import {
   getChaosEffect,
@@ -23,50 +23,46 @@ const MOOD_LIST: Array<{
     id: 'chill',
     label: 'Chill Mode',
     emoji: '🫖',
-    tagline: 'Clean zine energy (suspiciously calm)',
+    tagline: 'Clean zine energy',
     pillClass: 'bg-paper text-ink',
   },
   {
     id: 'super-baddie',
-    label: 'Super Baddie Mode',
+    label: 'Super Baddie',
     emoji: '💅',
-    tagline: 'Hot-pink chrome glow + main character energy',
+    tagline: 'Hot-pink chrome glow',
     pillClass: 'bg-berry text-white',
   },
   {
     id: 'super-ajeeb',
-    label: 'Super Ajeeb Mode',
+    label: 'Super Ajeeb',
     emoji: '🦑',
-    tagline: 'Acid neon shadows, extra tilt & comic pop',
+    tagline: 'Acid neon shadows & comic pop',
     pillClass: 'bg-acid text-[#0f0f0f]',
   },
   {
     id: 'extra-ajeeb',
-    label: 'Extra Ajeeb Mode',
+    label: 'Extra Ajeeb',
     emoji: '👾',
-    tagline: 'Wobbling cards, CRT scanlines & cyber fever',
+    tagline: 'Wobbling cards & loud contrasts',
     pillClass: 'bg-coral text-white',
   },
   {
     id: 'fever-dream',
     label: '2AM Fever Dream',
     emoji: '🪩',
-    tagline: 'Full neon rave gradients & floating chaos',
+    tagline: 'Dark neon rave palette',
     pillClass: 'bg-violet text-white',
   },
 ];
 
 const SNARKY_EYE_LINES = [
-  'Stop poking my retina. Press the red button 100 times.',
+  'Stop poking my retina. Go post a weird task.',
   'Try Super Baddie Mode. I dare you.',
-  '47% of people here have zero impulse control.',
   'Blink twice if you need a weird side quest.',
   'Normal websites are for tax forms. Stay ajeeb.',
   'Your screen time is wild — at least make money off it.',
-  'I saw you almost click the Boring button 👀',
 ];
-
-const CODEX_STORAGE_KEY = 'ajeeb_chaos_codex_v1';
 
 interface RainDrop {
   id: number;
@@ -99,7 +95,7 @@ export function GooglyEyes({ compact = false }: { compact?: boolean }) {
     setDizzy(true);
     setQuote(SNARKY_EYE_LINES[Math.floor(Math.random() * SNARKY_EYE_LINES.length)]!);
     setTimeout(() => setDizzy(false), 900);
-    setTimeout(() => setQuote(null), 3800);
+    setTimeout(() => setQuote(null), 3500);
   };
 
   return (
@@ -141,7 +137,7 @@ export function GooglyEyes({ compact = false }: { compact?: boolean }) {
             initial={{ opacity: 0, y: 8, scale: 0.85 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -6, scale: 0.85 }}
-            className="absolute top-full mt-2 left-1/2 -translate-x-1/2 z-50 w-56 p-2.5 rounded-xl bg-acid text-[#0f0f0f] border-2 border-[#0f0f0f] shadow-sticker text-[11px] font-mono font-bold text-center leading-snug"
+            className="absolute top-full mt-2 left-0 sm:left-1/2 sm:-translate-x-1/2 z-50 w-52 p-2.5 rounded-xl bg-acid text-[#0f0f0f] border-2 border-[#0f0f0f] shadow-sticker text-[11px] font-mono font-bold text-center leading-snug"
           >
             &ldquo;{quote}&rdquo;
           </motion.div>
@@ -152,7 +148,7 @@ export function GooglyEyes({ compact = false }: { compact?: boolean }) {
 }
 
 /**
- * Global Chaos Engine with 105 distinct DO NOT PRESS effects + Mood Engine!
+ * Clean 4-effect Chaos Engine (Earthquake, Disco Rave, Gravity Flip, Emoji Storm).
  */
 export function ChaosEngine() {
   const { play } = useSound();
@@ -163,18 +159,8 @@ export function ChaosEngine() {
   const [mood, setMood] = useState<AjeebMood>('chill');
 
   useEffect(() => {
-    try {
-      const saved = Number(localStorage.getItem(CODEX_STORAGE_KEY) || '0');
-      if (!Number.isNaN(saved) && saved > 0) setPressCount(saved);
-    } catch {
-      // ignore
-    }
-  }, []);
-
-  // Sync active temporary visual class onto <html>
-  useEffect(() => {
     const html = document.documentElement;
-    if (activeVisual) {
+    if (activeVisual && activeVisual !== 'confetti') {
       html.dataset.fx = activeVisual;
     } else {
       delete html.dataset.fx;
@@ -184,7 +170,6 @@ export function ChaosEngine() {
     };
   }, [activeVisual]);
 
-  // Sync persistent mood onto <html>
   useEffect(() => {
     const html = document.documentElement;
     if (mood && mood !== 'chill') {
@@ -206,41 +191,37 @@ export function ChaosEngine() {
     return () => window.removeEventListener('ajeeb:mood', onMood);
   }, []);
 
-  const spawnEmojiRain = useCallback((emojis: string[], count = 28) => {
+  const spawnEmojiRain = useCallback((emojis: string[], count = 22) => {
     const drops: RainDrop[] = Array.from({ length: count }).map((_, i) => ({
       id: Date.now() + i,
       emoji: emojis[Math.floor(Math.random() * emojis.length)]!,
-      left: Math.random() * 94 + 2,
-      duration: 2.0 + Math.random() * 1.7,
-      delay: Math.random() * 0.45,
-      size: 22 + Math.floor(Math.random() * 24),
-      rot: (Math.random() - 0.5) * 360,
+      left: Math.random() * 90 + 4,
+      duration: 1.8 + Math.random() * 1.4,
+      delay: Math.random() * 0.35,
+      size: 22 + Math.floor(Math.random() * 20),
+      rot: (Math.random() - 0.5) * 300,
     }));
     setRain(drops);
-    setTimeout(() => setRain([]), 4200);
+    setTimeout(() => setRain([]), 3600);
   }, []);
 
   const triggerChaos = () => {
     const next = pressCount + 1;
     setPressCount(next);
-    try {
-      localStorage.setItem(CODEX_STORAGE_KEY, String(next));
-    } catch {
-      // ignore
-    }
 
     const fx = getChaosEffect(next);
     play(fx.sfx);
     setActiveVisual(fx.visual);
-    spawnEmojiRain(fx.emojis, fx.index === 100 ? 48 : 24);
+    spawnEmojiRain(fx.emojis, fx.visual === 'confetti' ? 30 : 18);
     setBanner({ index: fx.index, title: fx.title, headline: fx.headline });
 
     window.setTimeout(() => {
       setActiveVisual((cur) => (cur === fx.visual ? null : cur));
     }, fx.durationMs);
+    window.setTimeout(() => {
+      setBanner((cur) => (cur && cur.index === fx.index ? null : cur));
+    }, fx.durationMs + 1200);
   };
-
-  const unlockedCapped = Math.min(pressCount, 100);
 
   return (
     <>
@@ -263,27 +244,25 @@ export function ChaosEngine() {
         </AnimatePresence>
       </div>
 
-      {/* Absurd Chaos Codex Banner */}
+      {/* Responsive Bottom Chaos Banner — inset-x-3 keeps it strictly inside mobile screens */}
       <AnimatePresence>
         {banner && (
           <motion.div
             key={banner.index + '-' + pressCount}
-            initial={{ y: 80, opacity: 0, scale: 0.94 }}
-            animate={{ y: 0, opacity: 1, scale: 1 }}
-            exit={{ y: 80, opacity: 0 }}
-            className="fixed bottom-20 md:bottom-5 left-1/2 -translate-x-1/2 z-50 w-[calc(100vw-1.5rem)] max-w-2xl bg-[#0f0f0f] text-acid border-[2.5px] border-acid rounded-2xl px-4 py-3 shadow-sticker-lg flex items-center justify-between gap-3"
+            initial={{ y: 60, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: 60, opacity: 0 }}
+            className="fixed bottom-20 md:bottom-5 inset-x-3 mx-auto z-50 max-w-xl bg-[#0f0f0f] text-acid border-[2.5px] border-acid rounded-2xl px-4 py-3 shadow-sticker-lg flex items-center justify-between gap-3"
           >
             <div className="flex items-start gap-2.5 min-w-0">
-              {banner.index >= 100 ? (
-                <Trophy className="w-5 h-5 text-mango shrink-0 mt-0.5 animate-bounce" />
-              ) : (
-                <AlertTriangle className="w-5 h-5 text-coral shrink-0 mt-0.5 animate-bounce" />
-              )}
+              <Zap className="w-5 h-5 text-coral shrink-0 mt-0.5" />
               <div className="min-w-0">
-                <p className="font-mono text-[10px] uppercase tracking-widest text-white/75">
-                  EFFECT #{banner.index}/{TOTAL_CHAOS_EFFECTS} · {banner.title}
+                <p className="font-mono text-[10px] uppercase tracking-widest text-white/80">
+                  FX {banner.index}/{TOTAL_CHAOS_EFFECTS} · {banner.title}
                 </p>
-                <p className="font-mono font-black text-xs sm:text-sm leading-snug">{banner.headline}</p>
+                <p className="font-mono font-black text-xs sm:text-sm leading-snug text-acid break-words">
+                  {banner.headline}
+                </p>
               </div>
             </div>
             <button
@@ -293,7 +272,7 @@ export function ChaosEngine() {
                 setActiveVisual(null);
               }}
               aria-label="Close chaos alert"
-              className="text-white/70 hover:text-white shrink-0"
+              className="text-white/80 hover:text-white shrink-0 p-1"
             >
               <X className="w-4 h-4" />
             </button>
@@ -301,21 +280,17 @@ export function ChaosEngine() {
         )}
       </AnimatePresence>
 
-      {/* Floating DO NOT PRESS 100-Effect Nuclear Button */}
+      {/* Floating Compact Chaos Button (4 curated effects) */}
       <div className="fixed bottom-20 md:bottom-6 left-3 sm:left-5 z-40 flex items-center gap-2">
         <motion.button
           type="button"
-          whileHover={{ scale: 1.08, rotate: -4 }}
-          whileTap={{ scale: 0.88, rotate: 4 }}
+          whileHover={{ scale: 1.06 }}
+          whileTap={{ scale: 0.9 }}
           onClick={triggerChaos}
           className="kb-btn bg-coral text-white border-[#0f0f0f] rounded-full px-3.5 py-2 text-xs shadow-sticker font-mono font-black tracking-wider"
         >
-          <Flame className="w-4 h-4 animate-pulse" />
-          <span className="hidden sm:inline">DO NOT PRESS</span>
-          <span className="sm:hidden">WTF!</span>
-          <span className="ml-0.5 px-1.5 py-0.5 rounded-full bg-[#0f0f0f] text-acid text-[10px]">
-            {unlockedCapped}/100
-          </span>
+          <Flame className="w-3.5 h-3.5" />
+          <span>CHAOS</span>
         </motion.button>
 
         {mood !== 'chill' && (
@@ -339,7 +314,7 @@ export function ChaosEngine() {
 }
 
 /**
- * Named Mood Switcher: Super Baddie Mode, Super Ajeeb Mode, Extra Ajeeb Mode, 2AM Fever Dream!
+ * Named Mood Switcher: Chill, Super Baddie, Super Ajeeb, Extra Ajeeb, 2AM Fever Dream.
  */
 export function WeirdnessDial() {
   const { play } = useSound();
@@ -367,15 +342,12 @@ export function WeirdnessDial() {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <span className="kb-pill bg-berry text-white">
-            <Sparkles className="w-3 h-3" /> Pick Your Chaos Mood
+            <Sparkles className="w-3 h-3" /> Pick Your Mood
           </span>
           <span className="font-mono text-xs font-black text-coral">
             {activeInfo.emoji} {activeInfo.tagline}
           </span>
         </div>
-        <span className="font-mono text-[11px] text-muted">
-          105 effects hidden in the red button ↓
-        </span>
       </div>
 
       <div className="flex flex-wrap gap-2">

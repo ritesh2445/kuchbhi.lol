@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { requireRole } from '@/lib/auth';
 import { getDb } from '@/db/client';
 import { ApiError, assertCsrf, getClientIp, jsonError, jsonOk } from '@/lib/http';
-import { canTransitionTransaction, type TransactionStatus } from '@/lib/payments';
+import { canTransitionTransaction, issueProviderRefund, type TransactionStatus } from '@/lib/payments';
 import { logAudit } from '@/lib/audit';
 
 const txActionSchema = z.object({
@@ -58,9 +58,20 @@ export async function PATCH(req: NextRequest) {
     const res = await db.execute({ sql: `SELECT * FROM transactions WHERE id = ? LIMIT 1`, args: [data.transactionId] });
     const tx = res.rows[0];
     if (!tx) throw new ApiError(404, 'NOT_FOUND', 'Transaction not found.');
+
+    if (data.action === 'refund') {
+      const refunded = await issueProviderRefund({
+        transactionId: data.transactionId,
+        reason: data.reason || 'Admin-approved refund',
+        actorId: actor.id,
+        actorRole: actor.role,
+        ipAddress: getClientIp(req),
+      });
+      return jsonOk(refunded);
+    }
+
     const from = String(tx.status) as TransactionStatus;
-    const to: TransactionStatus =
-      data.action === 'refund' ? 'refunded' : data.action === 'mark_disputed' ? 'disputed' : 'settled';
+    const to: TransactionStatus = data.action === 'mark_disputed' ? 'disputed' : 'settled';
 
     if (!canTransitionTransaction(from, to)) {
       throw new ApiError(400, 'INVALID_TRANSITION', `Cannot transition transaction from ${from} to ${to}.`);
