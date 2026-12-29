@@ -1,18 +1,14 @@
 import React from 'react';
 import Link from 'next/link';
+import { AjeebLogo } from './AjeebLogo';
 
 export function Footer() {
   return (
     <footer className="border-t-2 border-border bg-surface mt-16 sm:mt-20 pb-24 md:pb-0">
       <div className="max-w-7xl mx-auto px-4 py-12 grid grid-cols-1 md:grid-cols-4 gap-8">
         <div className="md:col-span-2">
-          <div className="flex items-center gap-2 mb-3">
-            <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-acid text-[#111111] border-2 border-border font-display font-black">
-              A!
-            </span>
-            <span className="font-display font-black text-xl">
-              Aje<span className="text-coral">eb</span>.lol
-            </span>
+          <div className="mb-3">
+            <AjeebLogo compact />
           </div>
           <p className="font-display font-bold text-lg mb-2">Life is boring. Ajeeb isn&apos;t.</p>
           <p className="text-sm text-muted max-w-md">

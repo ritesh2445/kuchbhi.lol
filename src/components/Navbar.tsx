@@ -27,6 +27,7 @@ import { useSound } from './SoundProvider';
 import { useAuth } from './AuthProvider';
 import { CURRENCY_META, type SupportedCurrency } from '@/lib/geo';
 import { Avatar } from './ui/Primitives';
+import { AjeebLogo } from './AjeebLogo';
 import { cn } from '@/lib/ids';
 
 const NAV_LINKS = [
@@ -57,30 +58,38 @@ export function Navbar() {
     <>
       <header className="sticky top-0 z-40 bg-paper/95 backdrop-blur-md border-b-2 border-border w-full">
         <div className="max-w-7xl mx-auto px-3 sm:px-4 h-16 flex items-center justify-between gap-2 sm:gap-3">
-          {/* Logo */}
-          <Link href="/" className="flex items-center gap-2 shrink-0 group min-w-0">
-            <span className="inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-acid text-[#111111] border-2 border-border shadow-sticker-sm font-display font-black text-base sm:text-lg -rotate-3 group-hover:rotate-3 transition-transform shrink-0">
-              A!
-            </span>
-            <span className="font-display font-black text-lg sm:text-xl tracking-tight leading-none whitespace-nowrap">
-              Aje<span className="text-coral">eb</span>
-              <span className="hidden sm:inline text-xs font-mono text-muted ml-0.5">.lol</span>
-            </span>
+          {/* Bespoke Ajeeb.lol Zine Logo */}
+          <Link
+            href="/"
+            onClick={() => {
+              if (pathname === '/') window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            className="shrink-0 min-w-0"
+          >
+            <AjeebLogo />
           </Link>
 
           {/* Desktop nav */}
           <nav className="hidden md:flex items-center gap-1" aria-label="Main navigation">
             {NAV_LINKS.map((item) => {
-              const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+              const active =
+                item.href === '/'
+                  ? pathname === '/'
+                  : pathname === item.href || pathname.startsWith(`${item.href}/`);
               const Icon = item.icon;
               return (
                 <Link
                   key={item.href}
                   href={item.href}
+                  onClick={() => {
+                    if (item.href === '/' && pathname === '/') {
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }
+                  }}
                   className={cn(
                     'flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-display font-bold border-2 transition-all',
                     active
-                      ? 'bg-ink text-paper border-border shadow-sticker-sm'
+                      ? 'bg-[#0f0f0f] text-acid border-[#0f0f0f] shadow-sticker-sm'
                       : 'border-transparent hover:border-border hover:bg-surface'
                   )}
                 >
@@ -305,28 +314,31 @@ export function Navbar() {
         aria-label="Mobile navigation"
       >
         <Link
-          href="/explore"
+          href="/"
+          onClick={() => {
+            if (pathname === '/') window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
           className={cn(
-            'flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[10px] font-mono font-bold',
-            pathname.startsWith('/explore') ? 'text-coral' : 'text-muted'
+            'flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-[10px] font-mono font-bold',
+            pathname === '/' ? 'text-coral' : 'text-muted'
           )}
         >
-          <Compass className="w-5 h-5" />
-          Explore
+          <Flame className="w-5 h-5" />
+          Feed
         </Link>
         <Link
-          href="/surprise"
+          href="/ask"
           className={cn(
-            'flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[10px] font-mono font-bold',
-            pathname.startsWith('/surprise') ? 'text-coral' : 'text-muted'
+            'flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-[10px] font-mono font-bold',
+            pathname.startsWith('/ask') ? 'text-coral' : 'text-muted'
           )}
         >
-          <Sparkles className="w-5 h-5" />
-          Surprise
+          <MessageSquare className="w-5 h-5" />
+          Ask
         </Link>
         <Link
           href="/tasks/new"
-          aria-label="Create task"
+          aria-label="Create drop"
           className="w-11 h-11 -mt-5 rounded-2xl bg-coral text-white border-2 border-border shadow-sticker-sm flex items-center justify-center"
         >
           <Plus className="w-6 h-6 stroke-[3]" />
@@ -334,22 +346,22 @@ export function Navbar() {
         <Link
           href="/dive"
           className={cn(
-            'flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[10px] font-mono font-bold',
+            'flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-[10px] font-mono font-bold',
             pathname.startsWith('/dive') ? 'text-coral' : 'text-muted'
           )}
         >
-          <Flame className="w-5 h-5" />
+          <Sparkles className="w-5 h-5" />
           Dive
         </Link>
         <Link
-          href={user ? '/dashboard' : '/auth/login'}
+          href="/memes"
           className={cn(
-            'flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[10px] font-mono font-bold',
-            pathname.startsWith('/dashboard') ? 'text-coral' : 'text-muted'
+            'flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-[10px] font-mono font-bold',
+            pathname.startsWith('/memes') ? 'text-coral' : 'text-muted'
           )}
         >
-          <LayoutDashboard className="w-5 h-5" />
-          {user ? 'Home' : 'Sign in'}
+          <Compass className="w-5 h-5" />
+          Memes
         </Link>
       </nav>
     </>
