@@ -92,7 +92,7 @@ export default async function HomePage() {
             <div className="inline-flex flex-wrap items-center gap-2.5 mb-4 sm:mb-5">
               <GooglyEyes compact />
               <span className="kb-pill bg-acid text-[#0f0f0f] sm:-rotate-2 shadow-sticker-sm">
-                <Flame className="w-3.5 h-3.5" /> India&apos;s 7-Day Bounty Board
+                <Flame className="w-3.5 h-3.5" /> The Internet&apos;s 7-Day Chaos Board
               </span>
               <span className="kb-pill bg-surface text-ink sm:rotate-1">
                 {liveTaskCount} live drops right now
@@ -139,11 +139,11 @@ export default async function HomePage() {
               </MagneticWrap>
               <MagneticWrap>
                 <Link
-                  href="/surprise"
+                  href="/memes"
                   data-sfx="whoosh"
                   className="kb-btn kb-btn-shine bg-acid text-[#0f0f0f] text-sm sm:text-base md:text-lg px-4 sm:px-5 py-3 sm:py-3.5 shadow-sticker sm:-rotate-1 sm:hover:rotate-2 whitespace-nowrap"
                 >
-                  <Sparkles className="w-4 h-4 sm:w-5 sm:h-5" /> Surprise Me
+                  <Sparkles className="w-4 h-4 sm:w-5 sm:h-5" /> Meme Lab
                 </Link>
               </MagneticWrap>
               <HandArrow className="hidden xl:block w-20 h-10 text-ink -ml-1 -mt-8 -rotate-12" />

@@ -299,17 +299,17 @@ describe('Ajeeb Dive Rarity Engine & Monetization Store', () => {
     expect(getPromptsForPack('daily', '2026-12-26')).toHaveLength(5);
   });
 
-  it('enforces >= $1.00 USD / ₹49 INR priority floor across all store SKUs for global pricing', () => {
-    expect(STORE_PRODUCTS.length).toBeGreaterThanOrEqual(8);
+  it('enforces >= $2.00 USD global ARPU floor (>= $200 per 100 global buyers) across all store SKUs', () => {
+    expect(STORE_PRODUCTS.length).toBeGreaterThanOrEqual(10);
     for (const p of STORE_PRODUCTS) {
-      expect(p.prices.USD).toBeGreaterThanOrEqual(100); // >= $1.00 USD -> 100 global purchases >= $100
-      expect(p.prices.INR).toBeGreaterThanOrEqual(4900); // >= ₹49 INR accessible impulse tier
-      expect(p.prices.EUR).toBeGreaterThanOrEqual(100);
-      expect(p.prices.GBP).toBeGreaterThanOrEqual(100);
+      expect(p.prices.USD).toBeGreaterThanOrEqual(200); // >= $2.00 USD -> 100 global buyers >= $200+
+      expect(p.prices.INR).toBeGreaterThanOrEqual(4900); // >= ₹49 INR accessible India tier
+      expect(p.prices.EUR).toBeGreaterThanOrEqual(200);
+      expect(p.prices.GBP).toBeGreaterThanOrEqual(199);
     }
-    expect(getStoreProduct('ajeeb_pass_monthly')?.prices.USD).toBe(499);
+    expect(getStoreProduct('founder_lifetime_pass')?.prices.USD).toBe(1499);
+    expect(getStoreProduct('meme_crown_24h')?.prices.USD).toBe(299);
     expect(getStoreProduct('priority_drop_1')?.prices.INR).toBe(4900);
-    expect(getStoreProduct('priority_drop_2')?.prices.INR).toBe(9900);
   });
 
   it('provides 4 curated chaos effects (Earthquake, Disco Rave, Gravity Flip, Emoji Storm)', () => {

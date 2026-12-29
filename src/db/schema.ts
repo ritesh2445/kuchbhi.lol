@@ -474,6 +474,21 @@ export const SCHEMA_STATEMENTS: string[] = [
     UNIQUE(task_id, user_id)
   );`,
   `CREATE INDEX IF NOT EXISTS idx_task_proofs_task ON task_proofs(task_id, status, created_at DESC);`,
+
+  `CREATE TABLE IF NOT EXISTS memes (
+    id TEXT PRIMARY KEY,
+    user_id TEXT REFERENCES users(id) ON DELETE SET NULL,
+    author_handle TEXT NOT NULL,
+    template_id TEXT NOT NULL DEFAULT 'delulu',
+    top_text TEXT NOT NULL,
+    bottom_text TEXT NOT NULL DEFAULT '',
+    bg_color TEXT NOT NULL DEFAULT '#C8FF00',
+    is_crowned INTEGER NOT NULL DEFAULT 0 CHECK (is_crowned IN (0,1)),
+    votes_fire INTEGER NOT NULL DEFAULT 0,
+    votes_skull INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL
+  );`,
+  `CREATE INDEX IF NOT EXISTS idx_memes_feed ON memes(is_crowned DESC, votes_fire DESC, created_at DESC);`,
 ];
 
 export const DEFAULT_CATEGORIES = [

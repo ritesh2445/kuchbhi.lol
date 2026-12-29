@@ -17,20 +17,45 @@ export interface StoreProduct {
 }
 
 export const BILLBOARD_PRICES: MultiCurrencyPrice = {
-  INR: 14900, // ₹149 (~$1.75)
+  INR: 14900, // ₹149
+  USD: 399,   // $3.99
+  EUR: 399,   // €3.99
+  GBP: 349,   // £3.49
+};
+
+export const GOLDEN_PIN_PRICES: MultiCurrencyPrice = {
+  INR: 9900,  // ₹99
+  USD: 249,   // $2.49
+  EUR: 249,   // €2.49
+  GBP: 199,   // £1.99
+};
+
+export const MEME_CROWN_PRICES: MultiCurrencyPrice = {
+  INR: 14900, // ₹149
   USD: 299,   // $2.99
   EUR: 299,   // €2.99
   GBP: 249,   // £2.49
 };
 
-export const GOLDEN_PIN_PRICES: MultiCurrencyPrice = {
-  INR: 9900,  // ₹99 (~$1.18)
-  USD: 199,   // $1.99
-  EUR: 199,   // €1.99
-  GBP: 149,   // £1.49
-};
-
 export const STORE_PRODUCTS: StoreProduct[] = [
+  {
+    sku: 'founder_lifetime_pass',
+    name: 'Founder Chaos Pass (Lifetime)',
+    tagline: 'Pay once, own Ajeeb forever: Lifetime Ajeeb+ Pass, watermark-free HD Meme Lab, Gold Crown, all Dive Packs & 1 free 24h Billboard Takeover.',
+    prices: { INR: 79900, USD: 1499, EUR: 1499, GBP: 1299 },
+    priceMinor: 79900,
+    currency: 'INR',
+    billing: 'one_time',
+    category: 'pass',
+    badge: 'LIMITED FOUNDER',
+    color: '#FFB800',
+    perks: [
+      'Lifetime Ajeeb+ Pass + all future Dive Packs unlocked',
+      'Watermark-free 4K Meme Lab exports + exclusive templates',
+      'Permanent Gold Verified Founder Crown on profile & memes',
+      'Includes 1 free 24h Homepage Billboard Takeover',
+    ],
+  },
   {
     sku: 'ajeeb_pass_monthly',
     name: 'Ajeeb+ Chaos Pass',
@@ -86,7 +111,7 @@ export const STORE_PRODUCTS: StoreProduct[] = [
     sku: 'streak_freeze_2x',
     name: '2× Streak Freeze Shield',
     tagline: 'Missed a day of Ajeeb Dive? Protect your streak automatically.',
-    prices: { INR: 9900, USD: 199, EUR: 199, GBP: 149 },
+    prices: { INR: 9900, USD: 249, EUR: 249, GBP: 199 },
     priceMinor: 9900,
     currency: 'INR',
     billing: 'one_time',
@@ -96,6 +121,22 @@ export const STORE_PRODUCTS: StoreProduct[] = [
     perks: [
       '2 automatic Streak Freeze shields added to your account',
       'Keeps your Chaos Buddy unlock progress safe',
+    ],
+  },
+  {
+    sku: 'meme_crown_24h',
+    name: '24h Crown Meme of the Day',
+    tagline: 'Pin your meme at #1 on the Global Meme Wall with a Gold Crown border for 24 hours.',
+    prices: MEME_CROWN_PRICES,
+    priceMinor: MEME_CROWN_PRICES.INR,
+    currency: 'INR',
+    billing: 'one_time',
+    category: 'powerup',
+    badge: 'MEME FLEX',
+    color: '#FF2E93',
+    perks: [
+      'Pinned #1 at the top of the Global Meme Wall for 24h',
+      '👑 Gold Crown border + watermark-free HD export',
     ],
   },
   {
@@ -117,9 +158,9 @@ export const STORE_PRODUCTS: StoreProduct[] = [
   },
   {
     sku: 'priority_drop_1',
-    name: 'Priority Drop (₹49)',
+    name: 'Priority Drop',
     tagline: 'Jump above free drops in Explore and award +50 ⭐ Ajeeb Stars to participants who tag your handle.',
-    prices: { INR: 4900, USD: 149, EUR: 149, GBP: 129 },
+    prices: { INR: 4900, USD: 249, EUR: 249, GBP: 199 },
     priceMinor: 4900,
     currency: 'INR',
     billing: 'one_time',
@@ -136,7 +177,7 @@ export const STORE_PRODUCTS: StoreProduct[] = [
     sku: 'priority_drop_2',
     name: 'Super Priority & Giveaway Pin',
     tagline: 'Top-of-feed Featured Giveaway slot + Homepage Trending + +100 ⭐ Stars for tagged entries.',
-    prices: { INR: 9900, USD: 249, EUR: 249, GBP: 199 },
+    prices: { INR: 9900, USD: 399, EUR: 399, GBP: 299 },
     priceMinor: 9900,
     currency: 'INR',
     billing: 'one_time',

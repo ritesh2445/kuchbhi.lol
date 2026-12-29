@@ -30,9 +30,9 @@ import { Avatar } from './ui/Primitives';
 import { cn } from '@/lib/ids';
 
 const NAV_LINKS = [
-  { href: '/explore', label: 'Bounties', icon: Compass },
+  { href: '/explore', label: 'Drops', icon: Compass },
   { href: '/dive', label: 'Daily Dive', icon: Flame },
-  { href: '/surprise', label: 'Surprise Me', icon: Sparkles },
+  { href: '/memes', label: 'Memes', icon: Sparkles },
   { href: '/sponsor', label: 'Ajeeb+', icon: Users },
 ];
 
