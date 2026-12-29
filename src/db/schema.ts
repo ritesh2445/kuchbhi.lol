@@ -553,6 +553,25 @@ export const SCHEMA_STATEMENTS: string[] = [
     answered_at TEXT
   );`,
   `CREATE INDEX IF NOT EXISTS idx_anon_asks_recipient ON anon_asks(recipient_user_id, status, created_at DESC);`,
+
+  `CREATE TABLE IF NOT EXISTS thrift_products (
+    id TEXT PRIMARY KEY,
+    user_id TEXT REFERENCES users(id) ON DELETE SET NULL,
+    brand_name TEXT NOT NULL,
+    brand_handle TEXT NOT NULL DEFAULT '',
+    title TEXT NOT NULL,
+    description TEXT NOT NULL DEFAULT '',
+    price_label TEXT NOT NULL,
+    category TEXT NOT NULL DEFAULT 'Streetwear',
+    image_url TEXT,
+    buy_url TEXT NOT NULL,
+    is_featured INTEGER NOT NULL DEFAULT 0 CHECK (is_featured IN (0,1)),
+    clicks_count INTEGER NOT NULL DEFAULT 0,
+    status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active','paused','removed')),
+    expires_at TEXT,
+    created_at TEXT NOT NULL
+  );`,
+  `CREATE INDEX IF NOT EXISTS idx_thrift_active ON thrift_products(status, is_featured DESC, created_at DESC);`,
 ];
 
 export const DEFAULT_CATEGORIES = [

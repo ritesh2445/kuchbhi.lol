@@ -32,10 +32,10 @@ import { cn } from '@/lib/ids';
 
 const NAV_LINKS = [
   { href: '/', label: 'Feed', icon: Flame },
+  { href: '/thrift', label: 'Thrift', icon: Users },
   { href: '/ask', label: 'Anon Ask', icon: MessageSquare },
   { href: '/dive', label: 'Daily Dive', icon: Sparkles },
   { href: '/memes', label: 'Meme Lab', icon: Compass },
-  { href: '/explore', label: 'Giveaways', icon: Users },
 ];
 
 export function Navbar() {

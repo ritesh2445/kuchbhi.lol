@@ -314,6 +314,9 @@ export function SocialFeedClient({
 
         {/* Quick Playground Pills */}
         <div className="flex flex-wrap items-center gap-2">
+          <Link href="/thrift" className="kb-btn bg-mango text-[#0f0f0f] text-xs py-2 px-3.5">
+            🛍️ Thrift Store
+          </Link>
           <Link href="/ask" className="kb-btn bg-berry text-white text-xs py-2 px-3.5">
             🎭 Anon Ask Link
           </Link>
