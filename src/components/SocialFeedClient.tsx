@@ -69,9 +69,13 @@ const TABS = [
 export function SocialFeedClient({
   liveUsersCount,
   liveDropsCount,
+  initialPosts = [],
+  initialHasMore = false,
 }: {
   liveUsersCount: number;
   liveDropsCount: number;
+  initialPosts?: SocialPost[];
+  initialHasMore?: boolean;
 }) {
   const { user } = useAuth();
   const { play } = useSound();
@@ -80,9 +84,10 @@ export function SocialFeedClient({
   const vipPrice = formatPrice(GOLDEN_PIN_PRICES);
 
   const [tab, setTab] = useState<(typeof TABS)[number]['id']>('for_you');
-  const [posts, setPosts] = useState<SocialPost[]>([]);
-  const [hasMore, setHasMore] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const [posts, setPosts] = useState<SocialPost[]>(initialPosts);
+  const [hasMore, setHasMore] = useState(initialHasMore);
+  const [loading, setLoading] = useState(initialPosts.length === 0);
+  const hasHydratedRef = React.useRef(false);
 
   // Composer state
   const [body, setBody] = useState('');
@@ -119,8 +124,13 @@ export function SocialFeedClient({
   }, [toast]);
 
   useEffect(() => {
+    // Skip redundant loading flash on first paint when SSR already provided initialPosts
+    if (!hasHydratedRef.current) {
+      hasHydratedRef.current = true;
+      if (tab === 'for_you' && initialPosts.length > 0) return;
+    }
     loadFeed(tab, 0, false);
-  }, [tab, loadFeed]);
+  }, [tab, loadFeed, initialPosts.length]);
 
   const submitPost = async (e: React.FormEvent) => {
     e.preventDefault();

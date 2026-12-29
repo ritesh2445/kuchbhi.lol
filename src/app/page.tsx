@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { getHomepageAnnouncement } from '@/lib/settings';
 import { getDb } from '@/db/client';
 import { ensureMigrated } from '@/db/schema';
+import { queryFeedPosts } from '@/lib/feed';
 import { LiveBillboard } from '@/components/LiveBillboard';
 import { SocialFeedClient } from '@/components/SocialFeedClient';
 
@@ -12,7 +13,7 @@ export default async function HomePage() {
   await ensureMigrated();
   const db = getDb();
 
-  const [announcement, statsRes] = await Promise.all([
+  const [announcement, statsRes, initialFeed] = await Promise.all([
     getHomepageAnnouncement(),
     Promise.all([
       db.execute({
@@ -21,6 +22,7 @@ export default async function HomePage() {
       }),
       db.execute({ sql: `SELECT COUNT(*) AS cnt FROM users WHERE status = 'active'`, args: [] }),
     ]),
+    queryFeedPosts({ tab: 'for_you', limit: 18, offset: 0 }),
   ]);
 
   const liveDropsCount = Number(statsRes[0].rows[0]?.cnt ?? 0);
@@ -42,13 +44,18 @@ export default async function HomePage() {
         </div>
       )}
 
-      {/* Live 24h Neon Billboard right above the Social Feed */}
+      {/* Live 24h Neon LED Jumbotron Billboard */}
       <div className="max-w-7xl mx-auto px-4 pt-5">
         <LiveBillboard />
       </div>
 
-      {/* Social-First Unfiltered Gen-Z Feed */}
-      <SocialFeedClient liveUsersCount={liveUsersCount} liveDropsCount={liveDropsCount} />
+      {/* Social-First Unfiltered Gen-Z Feed (SSR pre-populated — zero blank skeleton boxes!) */}
+      <SocialFeedClient
+        liveUsersCount={liveUsersCount}
+        liveDropsCount={liveDropsCount}
+        initialPosts={initialFeed.posts}
+        initialHasMore={initialFeed.hasMore}
+      />
     </div>
   );
 }
